@@ -76,7 +76,7 @@ jobs:
             type=raw,value=${{ steps.ver.outputs.version }},enable=${{ github.event_name == 'workflow_dispatch' }}
           labels: |
             org.opencontainers.image.title=tesla-trail-map
-            org.opencontainers.image.description=TeslaMate drive-trail playback (Go + Leaflet)
+            org.opencontainers.image.description=TeslaMate drive-trail playback (Go + MapLibre GL)
             org.opencontainers.image.licenses=UNLICENSED
 
       - name: Build & push (linux/amd64, linux/arm64)

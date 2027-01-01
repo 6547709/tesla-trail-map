@@ -49,7 +49,6 @@ RUN apk add --no-cache ca-certificates tzdata && \
 
 WORKDIR /app
 COPY --from=build /out/app /app/app
-COPY --from=build /src/map.html /app/map.html
 
 USER app
 EXPOSE 8080
@@ -62,7 +61,7 @@ ENTRYPOINT ["/app/app"]
 ARG VCS_REF=unknown
 ARG BUILD_DATE=unknown
 LABEL org.opencontainers.image.title="tesla-trail-map" \
-      org.opencontainers.image.description="TeslaMate drive-trail playback (Go + Leaflet)" \
+      org.opencontainers.image.description="TeslaMate drive-trail playback (Go + MapLibre GL)" \
       org.opencontainers.image.source="https://github.com/6547709/tesla-trail-map" \
       org.opencontainers.image.version="${VERSION}" \
       org.opencontainers.image.revision="${VCS_REF}" \

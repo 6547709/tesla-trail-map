@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#080a18">
+    <title>Tesla Trail Map</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b0d1c'/%3E%3Cpath d='M6 24C10 10 15 26 19 15S25 8 26 8' fill='none' stroke='%2321e6ff' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+    <link rel="stylesheet" href="assets/vendor/maplibre-gl.css">
+    <link rel="stylesheet" href="assets/app.css">
+    <script type="module" src="assets/js/main.js"></script>
+</head>
+<body data-tone="dark">
+<main id="view">
+    <div id="map"></div>
+    <canvas id="hud" aria-hidden="true"></canvas>
+</main>
+
+<header id="top" class="glass">
+    <div class="brand"><strong data-t="title">Tesla 轨迹回放</strong><span id="version"></span></div>
+    <div id="cars" class="seg" role="group" data-t-title="vehicle"></div>
+    <div id="ranges" class="seg" role="group">
+        <button data-days="1" data-t="today"></button>
+        <button data-days="7" data-t="week"></button>
+        <button data-days="30" data-t="month"></button>
+        <button data-days="90" data-t="quarter"></button>
+        <button data-days="365" data-t="year"></button>
+        <button class="custom" data-t="custom"></button>
+    </div>
+    <div class="dates">
+        <input type="datetime-local" id="from" data-t-title="from">
+        <span>–</span>
+        <input type="datetime-local" id="to" data-t-title="to">
+    </div>
+    <button id="load" class="primary"><span data-t="show"></span></button>
+    <button id="lang" class="ghost"></button>
+</header>
+
+<button id="recentre" class="glass" hidden data-t="recentre"></button>
+
+<footer id="dock" class="glass">
+    <button id="play" class="round" data-t-title="play" disabled>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-play" d="M8 5v14l11-7z"/><path class="i-pause" d="M7 5h4v14H7zM13 5h4v14h-4z"/><path class="i-replay" d="M12 5V2L7 6.5 12 11V8a5 5 0 1 1-5 5H4a8 8 0 1 0 8-8z"/></svg>
+    </button>
+    <input type="range" id="seek" min="0" max="1000" value="0" step="1" aria-label="seek" disabled>
+    <output id="clock">0:00</output>
+    <select id="rate" data-t-title="speedLabel">
+        <option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="3">3×</option><option value="5">5×</option>
+    </select>
+    <div class="tools">
+        <button data-panel="styles"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c1.2 0 1.8-.9 1.8-1.8 0-1.3-1-1.5-1-2.6 0-.8.7-1.4 1.6-1.4H16a5 5 0 0 0 5-5C21 6.100 17 3 12 3zM7 12.500a1.500 1.500 0 1 1 0-3 1.500 1.500 0 0 1 0 3zm3-4.500a1.500 1.500 0 1 1 0-3 1.500 1.500 0 0 1 0 3zm5 0a1.500 1.500 0 1 1 0-3 1.500 1.500 0 0 1 0 3z"/></svg><span data-t="styles"></span></button>
+        <button data-panel="cameras"><svg viewBox="0 0 24 24"><path d="M4 6h11a2 2 0 0 1 2 2v2l4-2.500v9L17 14v2a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z"/></svg><span data-t="camera"></span></button>
+        <button data-panel="garage"><svg viewBox="0 0 24 24"><path d="M5 11l1.600-4.400A2.500 2.500 0 0 1 9 5h6a2.500 2.500 0 0 1 2.400 1.600L19 11a2.500 2.500 0 0 1 2 2.400V18a1 1 0 0 1-1 1h-1.500a1 1 0 0 1-1-1v-1h-11v1a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-4.600A2.500 2.500 0 0 1 5 11zm2.200-.5h9.600l-1.200-3.200a.8.8 0 0 0-.7-.5H9.100a.8.8 0 0 0-.7.5zM6.500 15.200a1.200 1.200 0 1 0 0-2.400 1.200 1.200 0 0 0 0 2.400zm11 0a1.200 1.200 0 1 0 0-2.400 1.200 1.200 0 0 0 0 2.400z"/></svg><span data-t="garage"></span></button>
+        <button id="openExport" class="accent" disabled><svg viewBox="0 0 24 24"><path d="M12 3l5 5h-3.500v7h-3V8H7zM5 14v5h14v-5h2v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-5z"/></svg><span data-t="exportBtn"></span></button>
+    </div>
+</footer>
+
+<section id="styles" class="panel glass" hidden><div class="cards" id="themeCards"></div></section>
+<section id="cameras" class="panel glass narrow" hidden>
+    <div class="list" id="cameraList"></div>
+    <label class="switch"><input type="checkbox" id="hudOn" checked><span data-t="hud"></span></label>
+</section>
+<section id="garage" class="panel glass" hidden>
+    <div class="row"><span class="lbl" data-t="forCar"></span><div class="seg" id="garageCars"></div></div>
+    <div class="cards models" id="models"></div>
+    <div class="row"><span class="lbl" data-t="paint"></span><div class="paints" id="paints"></div></div>
+</section>
+
+<dialog id="exporter" class="glass">
+    <form method="dialog" id="expForm">
+        <h2 data-t="expTitle"></h2>
+        <div class="field"><span class="lbl" data-t="format"></span><div class="seg" data-opt="format"><button type="button" value="mp4" data-t="mp4"></button><button type="button" value="gif" data-t="gif"></button></div></div>
+        <div class="field"><span class="lbl" data-t="ratio"></span><div class="seg" data-opt="ratio">
+            <button type="button" value="9:16"><i class="r916"></i><span data-t="portrait"></span></button><button type="button" value="1:1"><i class="r11"></i><span data-t="square"></span></button><button type="button" value="16:9"><i class="r169"></i><span data-t="landscape"></span></button></div></div>
+        <div class="field"><span class="lbl" data-t="length"></span><div class="seg" data-opt="seconds" id="optSeconds"></div></div>
+        <div class="field"><span class="lbl" data-t="quality"></span><div class="seg" data-opt="short" id="optShort"></div></div>
+        <div class="field"><label class="lbl" for="caption" data-t="caption"></label><input id="caption" maxlength="40" data-t-ph="captionPh"></div>
+        <label class="switch"><input type="checkbox" id="expPrivacy" checked><span><b data-t="privacy"></b><small data-t="privacyHint"></small></span></label>
+        <label class="switch"><input type="checkbox" id="expHud" checked><span><b data-t="hud"></b><small data-t="hudHint"></small></span></label>
+        <p id="gifHint" class="note" data-t="gifHint" hidden></p>
+        <div class="actions"><button type="submit" class="ghost" value="close" data-t="cancel"></button><button type="button" class="primary" id="make" data-t="make"></button></div>
+    </form>
+    <div id="expDone" hidden>
+        <h2 data-t="saved"></h2>
+        <div id="preview"></div>
+        <p class="note" id="fileInfo"></p>
+        <div class="actions"><button class="ghost" id="again" data-t="again"></button><button class="ghost" id="shareBtn" data-t="share" hidden></button><a class="primary" id="download" data-t="download"></a></div>
+        <button class="ghost x" id="closeDone" data-t-title="close">×</button>
+    </div>
+</dialog>
+
+<div id="progress" class="glass" hidden>
+    <div><b id="pct">0%</b> <span data-t="rendering"></span></div>
+    <progress id="bar" max="1" value="0"></progress>
+    <div class="row"><span id="eta"></span><button class="ghost" id="cancelExp" data-t="cancel"></button></div>
+</div>
+<div id="toast" role="status"></div>
+</body>
+</html>
