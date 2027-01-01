@@ -213,13 +213,20 @@ function setCamera(m) {
     drawPanels();
 }
 
-const DEFAULT_PAINT = ['red', 'white', 'blue', 'grey', 'silver', 'black'];
+const DEFAULT_PAINT = 'black';
+// v2.0.0 handed out these paints by itself and saved them with any other
+// garage change. Drop them once, so that those cars get today's default.
+const OLD_PAINT = ['red', 'white', 'blue', 'grey', 'silver', 'black'];
 function fillGarage() {
+    const old = !store.get('garageV2', false);
     S.cars.forEach((c, i) => {
         const g = S.garage[c.id] ??= {};
+        if (old && g.paint === OLD_PAINT[i % OLD_PAINT.length]) delete g.paint;
         if (!CAR_MODELS[g.model]) g.model = guessModel(c);
-        if (!PAINTS[g.paint]) g.paint = g.model === 'ct' ? 'steel' : DEFAULT_PAINT[i % DEFAULT_PAINT.length];
+        if (!PAINTS[g.paint]) g.paint = DEFAULT_PAINT;
     });
+    store.set('garage', S.garage);
+    store.set('garageV2', true);
     stage.garage = S.garage;
     stage.cars = S.cars;
 }
@@ -391,6 +398,14 @@ $('play').onclick = () => (S.playing ? pause() : play());
 $('seek').oninput = e => { stage.time = e.target.value / 1000 * stage.total; pause(); stage.render(); syncDock(); };
 $('rate').onchange = e => { S.rate = +e.target.value; };
 $('hudOn').onchange = e => { stage.hudOn = e.target.checked; stage.replan(); stage.render(); };
+function setCarSize(pct) {
+    stage.carSize = pct / 100;
+    $('carSize').value = pct;
+    $('carSizeOut').textContent = pct + '%';
+}
+// The panel can lie over the car, so only the slider stays while it moves.
+$('carSize').oninput = e => { $('garage').classList.add('peek'); setCarSize(+e.target.value); store.set('carSize', +e.target.value); stage.render(); };
+for (const ev of ['change', 'pointerup', 'pointercancel', 'blur']) $('carSize').addEventListener(ev, () => $('garage').classList.remove('peek'));
 $('recentre').onclick = () => { stage.freeCamera = false; $('recentre').hidden = true; stage.render(); };
 $('lang').onclick = () => { setLang(i18n.lang === 'zh' ? 'en' : 'zh'); $('lang').textContent = i18n.lang === 'zh' ? 'EN' : '中文'; caption(); setTheme(S.theme); syncDock(); measure(); };
 $('openExport').onclick = () => { $('expForm').hidden = false; $('expDone').hidden = true; drawExport(); $('exporter').showModal(); };
@@ -412,6 +427,7 @@ applyI18n();
 $('lang').textContent = i18n.lang === 'zh' ? 'EN' : '中文';
 markRange();
 setDays(S.days);
+setCarSize(Math.min(200, Math.max(40, +store.get('carSize', 100) || 100)));
 setTheme(S.theme);
 measure();
 syncDock();

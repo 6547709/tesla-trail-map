@@ -5,6 +5,30 @@ Format follows [Keep a Changelog](https://keepachangelog.com/) and Semantic Vers
 
 ---
 
+## [v2.1.0] – 2027-01-01
+
+### 🇨🇳 中文
+
+#### 新增
+- **车身大小可调**：车库里新增滑块（40%–200%），对所有车辆生效，保存在浏览器里，导出的视频和 GIF 使用同样大小。
+
+#### 变更
+- 默认车身比 v2.0.0 小约 40%。
+- 默认车漆改为黑色。v2.0.0 自动分配的颜色会在首次打开时改为黑色一次；之后选择的颜色照常保留。
+- 深色车漆增加轮廓反光，在深色底图上更容易看清。
+
+### 🇬🇧 English
+
+#### Added
+- **Adjustable car size**: a slider in the garage (40–200 %), for all cars, remembered by the browser and used in exports too.
+
+#### Changed
+- Cars are about 40 % smaller than in v2.0.0 by default.
+- Black is the default paint. Colours that v2.0.0 assigned by itself change to black once; any colour picked afterwards is kept.
+- Dark paint gets brighter edge reflections, so it stands out on dark maps.
+
+---
+
 ## [v2.0.0] – 2027-01-01
 
 ### 🇨🇳 中文
