@@ -1,0 +1,57 @@
+name: GitHub Release
+
+# Creates the GitHub Release for a tag, with the matching CHANGELOG section.
+#  - called by docker-publish.yml once the image of a pushed tag is published
+#  - manual run → fills in releases for existing tags that have none
+# A release that already exists is left as it is.
+on:
+  workflow_call:
+    inputs:
+      tags:
+        type: string
+        required: true
+  workflow_dispatch:
+    inputs:
+      tags:
+        description: 'Existing tags, separated by spaces'
+        required: true
+        default: 'v2.0.0 v2.1.0'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Create release
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout with all tags
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Create missing releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAGS: ${{ inputs.tags }}
+        run: |
+          newest=$(git tag -l 'v*' --sort=-v:refname | head -n 1)
+          for tag in $TAGS; do
+            git rev-parse -q --verify "refs/tags/$tag" >/dev/null || { echo "::error::Tag $tag does not exist"; exit 1; }
+            if gh release view "$tag" >/dev/null 2>&1; then
+              echo "$tag already has a release, skipped"
+              continue
+            fi
+            # From "## [tag]" to the next version heading, without the "---" rule.
+            git show "$tag:CHANGELOG.md" | awk -v head="## [$tag]" '
+              /^## \[/ { on = index($0, head) == 1; next }
+              on && !/^---$/' > "$RUNNER_TEMP/notes.md"
+            if grep -q '[^[:space:]]' "$RUNNER_TEMP/notes.md"; then
+              notes=(--notes-file "$RUNNER_TEMP/notes.md")
+            else
+              notes=(--generate-notes)
+            fi
+            latest=false
+            if [[ "$tag" == "$newest" ]]; then latest=true; fi
+            gh release create "$tag" --verify-tag --title "$tag" --latest="$latest" "${notes[@]}"
+          done
