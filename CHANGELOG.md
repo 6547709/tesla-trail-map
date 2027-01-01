@@ -5,6 +5,30 @@ Format follows [Keep a Changelog](https://keepachangelog.com/) and Semantic Vers
 
 ---
 
+## [v2.2.0] – 2027-01-01
+
+### 🇨🇳 中文
+
+#### 新增
+- **配乐**：6 首原创配乐，每种风格对应一首，也可以在“配乐”里自选、调音量或关闭。乐曲按行程长度生成，结尾和弦正好落在到达的时刻；播放、暂停、拖动和倍速都会同步。浏览器要求先点击一次页面才允许出声。
+- **导出的 MP4 带配乐**，可在导出时取消。GIF 格式不支持声音。
+
+#### 变更
+- 导出默认 1080p（原来 720p），以前保存的 720p 设置会改为 1080p 一次。两种清晰度的压缩都更轻，画面更清楚，文件也更大。
+- 手机上底部按钮改为图标在上、文字在下。
+
+### 🇬🇧 English
+
+#### Added
+- **Music**: six original pieces, one per look; pick another, set the volume or turn it off under “Music”. Each piece is fitted to the drive, so the closing chord lands on the arrival, and it follows pause, seeking and speed. Browsers stay silent until the first click on the page.
+- **Exported MP4s carry the music**, with a switch to leave it out. GIF has no sound.
+
+#### Changed
+- Export defaults to 1080p instead of 720p; a saved 720p setting moves to 1080p once. Both sizes are compressed less, so they look sharper and the files are larger.
+- On phones the bottom buttons show the icon above the label.
+
+---
+
 ## [v2.1.0] – 2027-01-01
 
 ### 🇨🇳 中文

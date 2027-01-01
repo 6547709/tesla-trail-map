@@ -37,13 +37,13 @@ var (
 )
 
 // Version is the public release tag of this build. Bumped in lockstep with
-// CHANGELOG.md and the git tag (e.g. v2.1.0).
-const Version = "2.1.0"
+// CHANGELOG.md and the git tag (e.g. v2.2.0).
+const Version = "2.2.0"
 
 // LatestVersion is the latest released version this build is aware of.
 // Kept equal to Version on every release so /version can flag itself as
 // "up to date" without needing to call out to GitHub.
-const LatestVersion = "2.1.0"
+const LatestVersion = "2.2.0"
 
 // Position is one GPS sample. Speed / elevation / battery are nullable in
 // TeslaMate (streamed rows carry no battery level), hence the pointers:

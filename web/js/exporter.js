@@ -2,6 +2,9 @@
 // longer but never drops a frame. Encoding is WebAssembly because the browser's
 // own encoder (WebCodecs) is unavailable on plain-http LAN addresses, which is
 // how most people open this app.
+import { musicForExport } from './soundtrack.js';
+import { addAudio } from './mp4-audio.js';
+
 const SIZES = { '16:9': [16, 9], '9:16': [9, 16], '1:1': [1, 1], '4:3': [4, 3] };
 
 /** Output pixels and layout size (CSS px) for a setting. */
@@ -42,7 +45,7 @@ function loadScript(src) {
 async function videoSink(width, height, fps) {
     if (!globalThis.HME) await loadScript(new URL('../vendor/h264-mp4-encoder.min.js', import.meta.url).href);
     const enc = await HME.createH264MP4WorkerEncoder({
-        width, height, frameRate: fps, speed: 3, quantizationParameter: 28, groupOfPictures: fps,
+        width, height, frameRate: fps, speed: 3, quantizationParameter: Math.min(width, height) < 1000 ? 24 : 26, groupOfPictures: fps,
     });
     return {
         type: 'video/mp4', ext: 'mp4',
@@ -79,7 +82,7 @@ function gifSink(width, height, fps) {
 
 /**
  * @param {Stage} stage  already holding the journey to export
- * @param {object} o {format, ratio, short, seconds (whole clip), fps, signal, onProgress}
+ * @param {object} o {format, ratio, short, seconds (whole clip), fps, music (track or null), signal, onProgress}
  * @returns {Promise<{blob: Blob, ext: string, complete: boolean}>}
  */
 export async function exportClip(stage, o) {
@@ -97,7 +100,7 @@ export async function exportClip(stage, o) {
     const hctx = hud.getContext('2d');
     hctx.setTransform(size.scale, 0, 0, size.scale, 0, 0);
 
-    let sink = null, complete = true;
+    let sink = null, music = null, complete = true;
     stage.exporting = true;
     try {
         sink = o.format === 'gif' ? gifSink(size.width, size.height, o.fps) : await videoSink(size.width, size.height, o.fps);
@@ -110,6 +113,10 @@ export async function exportClip(stage, o) {
         stage.freeCamera = false;
         stage.clip = o.seconds;
         stage.replan();
+        if (o.music && o.format === 'mp4') {
+            music = musicForExport(o.music, stage.total, stage.path.intro + stage.run);
+            music.result.catch(() => {});            // reported when it is awaited below
+        }
         await stage.liftDone;
         await document.fonts.load('600 20px "Chakra Petch"').catch(() => {});
 
@@ -136,9 +143,12 @@ export async function exportClip(stage, o) {
         }
         const bytes = await sink.finish();
         sink = null;
-        return { blob: new Blob([bytes], { type: o.format === 'gif' ? 'image/gif' : 'video/mp4' }), ext: o.format === 'gif' ? 'gif' : 'mp4', complete };
+        if (o.format === 'gif') return { blob: new Blob([bytes], { type: 'image/gif' }), ext: 'gif', complete };
+        const blob = music ? addAudio(bytes, (await music.result).frames, stage.total) : new Blob([bytes], { type: 'video/mp4' });
+        return { blob, ext: 'mp4', complete };
     } finally {
         sink?.abort();
+        music?.cancel();
         box.style.cssText = before.css;
         stage.map.setPixelRatio(before.ratio);
         stage.map.resize();

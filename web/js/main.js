@@ -4,6 +4,8 @@ import { CAR_MODELS, PAINTS, carThumbnail, guessModel } from './cars.js';
 import { buildJourney } from './data.js';
 import { dateRange, defaultTitle, km } from './hud.js';
 import { exportClip } from './exporter.js';
+import { TRACKS } from './music.js';
+import { Soundtrack } from './soundtrack.js';
 import { applyI18n, pick, setLang, state as i18n, t } from './i18n.js';
 
 const $ = id => document.getElementById(id);
@@ -17,9 +19,13 @@ const S = {
     theme: THEMES[store.get('theme')] ? store.get('theme') : 'neon',
     camera: store.get('camera', null),       // null = the theme's own choice
     garage: store.get('garage', {}), editing: null,
+    music: store.get('music', 'auto'),       // 'auto' = the theme's own, 'off' or a track
     playing: false, rate: 1, busy: null,
 };
-const exp = { format: 'mp4', ratio: '9:16', seconds: 15, short: 720, ...store.get('export', {}) };
+const exp = { format: 'mp4', ratio: '9:16', seconds: 15, short: 1080, music: true, ...store.get('export', {}) };
+// 720p was the default up to v2.1.0 and was saved along with any other choice.
+if (!store.get('exportV2', false)) { if (exp.short === 720) exp.short = 1080; store.set('export', exp); store.set('exportV2', true); }
+if (S.music !== 'auto' && S.music !== 'off' && !TRACKS[S.music]) S.music = 'auto';
 
 let toastTimer;
 function toast(msg, bad = false) {
@@ -73,6 +79,7 @@ function rebuild(restart) {
     const was = restart || !stage.total ? 0 : stage.time / stage.total;
     const j = makeJourney();
     if (!j) return false;
+    sound.stop();
     stage.freeCamera = false;
     $('recentre').hidden = true;
     stage.setJourney(j, { mode: mode(), run: runSeconds(j) });
@@ -142,6 +149,7 @@ async function load() {
 /** No data to show: clear what an earlier query left on the map. */
 function stop() {
     S.playing = false;
+    sound.stop();
     stage.journey = null;
     stage.path = null;
     stage.time = 0;
@@ -152,12 +160,21 @@ function stop() {
 
 // ── player ─────────────────────────────────────────────────────────────────
 let last = 0;
+const sound = new Soundtrack(() => syncSound());
+const trackId = () => (TRACKS[S.music] ? S.music : S.theme);
+/** Seconds between picture and sound, positive when the sound is ahead. */
+function soundLead() {
+    if (S.music === 'off' || !sound.level) { sound.stop(); return 0; }
+    // At 2× the piece is half as long rather than twice as fast.
+    const heard = sound.follow(trackId(), stage.total / S.rate, (stage.path.intro + stage.run) / S.rate, stage.time / S.rate);
+    return heard === null ? 0 : heard - stage.time / S.rate;
+}
 function tick(now) {
     if (!S.playing || stage.exporting) return;
-    const dt = Math.min(0.1, (now - last) / 1000);
+    const dt = Math.min(0.1, Math.max(0, now - last) / 1000), lead = soundLead();
     last = now;
-    stage.time = Math.min(stage.total, stage.time + dt * S.rate);
-    if (stage.time >= stage.total) S.playing = false;
+    stage.time = Math.min(stage.total, stage.time + (Math.abs(lead) > 0.3 ? lead : dt + lead * 0.08) * S.rate);
+    if (stage.time >= stage.total) { S.playing = false; sound.stop(); }
     stage.render();
     syncDock();
     if (S.playing) requestAnimationFrame(tick);
@@ -171,7 +188,7 @@ function play() {
     requestAnimationFrame(tick);
     syncDock();
 }
-function pause() { S.playing = false; syncDock(); }
+function pause() { S.playing = false; sound.stop(); syncDock(); }
 const mmss = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 function syncDock() {
     const has = !!stage.journey, ended = has && stage.time >= stage.total;
@@ -247,10 +264,32 @@ function drawPanels() {
         return b;
     }));
     if (!$('garage').hidden) drawGarage();
+    drawMusic();
     const pickCar = (id) => button(S.carId === id, () => { if (S.carId === id) return; S.carId = id; drawPanels(); load(); },
         id ? S.cars.find(c => c.id === id).name : t('all'));
     $('cars').replaceChildren(...(S.cars.length > 1 ? [0, ...S.cars.map(c => c.id)].map(pickCar) : []));
     $('cars').hidden = S.cars.length < 2;
+}
+
+function drawMusic() {
+    const choose = id => { S.music = id; store.set('music', id); drawMusic(); syncSound(); };
+    const row = (id, name, hint) => button(S.music === id, () => choose(id), el('b', { textContent: name }), el('small', { textContent: hint }));
+    $('musicList').replaceChildren(
+        row('auto', t('musicAuto'), pick(TRACKS[S.theme].name)),
+        ...Object.entries(TRACKS).map(([id, m]) => row(id, pick(m.name), pick(m.hint))),
+        row('off', t('musicOff'), ''));
+}
+function syncSound() {
+    const off = S.music === 'off' || !sound.level;
+    $('musicBtn').dataset.icon = off ? 'off' : 'on';
+    $('musicBtn').classList.toggle('wait', !off && sound.blocked);
+    $('musicBtn').title = !off && sound.blocked ? t('musicWait') : '';
+}
+function setVolume(v) {
+    sound.volume = v / 100;
+    $('volume').value = v;
+    $('volumeOut').textContent = v + '%';
+    syncSound();
 }
 
 function drawGarage() {
@@ -279,7 +318,7 @@ function drawGarage() {
 // ── export ─────────────────────────────────────────────────────────────────
 const CHOICES = {
     seconds: { mp4: [10, 15, 30, 60], gif: [6, 10, 15] },
-    short: { mp4: [[720, '720p'], [1080, '1080p']], gif: [[320, '320p'], [480, '480p']] },
+    short: { mp4: [[1080, '1080p'], [720, '720p']], gif: [[320, '320p'], [480, '480p']] },
 };
 function drawExport() {
     const secs = CHOICES.seconds[exp.format], shorts = CHOICES.short[exp.format];
@@ -299,6 +338,9 @@ function drawExport() {
         }
     }
     $('gifHint').hidden = exp.format !== 'gif';
+    $('expMusicRow').hidden = exp.format === 'gif';
+    $('expMusic').checked = exp.music;
+    $('expMusicName').textContent = pick(TRACKS[trackId()].name);
 }
 
 let clipUrl = null, clipFile = null, job = null;
@@ -320,7 +362,7 @@ async function runExport() {
         stage.setJourney(journey, { mode: mode(), run });
         if ($('caption').value.trim()) stage.title = $('caption').value.trim();
         const { blob, ext, complete } = await exportClip(stage, {
-            ...exp, fps: exp.format === 'gif' ? 12.5 : 30, signal: job.signal,
+            ...exp, music: exp.music ? trackId() : null, fps: exp.format === 'gif' ? 12.5 : 30, signal: job.signal,
             onProgress(f, left) {
                 $('bar').value = f;
                 $('pct').textContent = Math.round(f * 100) + '%';
@@ -353,7 +395,7 @@ function showClip(blob, ext) {
     clipFile = new File([blob], name, { type: blob.type });
     $('preview').replaceChildren(ext === 'gif'
         ? el('img', { src: clipUrl, alt: name })
-        : el('video', { src: clipUrl, controls: true, loop: true, muted: true, autoplay: true, playsInline: true }));
+        : el('video', { src: clipUrl, controls: true, loop: true, muted: !exp.music, autoplay: true, playsInline: true }));
     $('fileInfo').textContent = `${name} · ${(blob.size / 1048576).toFixed(1)} MB`;
     $('download').href = clipUrl;
     $('download').download = name;
@@ -413,6 +455,11 @@ $('expForm').onsubmit = e => { if (e.submitter?.value !== 'close') { e.preventDe
 $('make').onclick = runExport;
 $('again').onclick = () => { $('expForm').hidden = false; $('expDone').hidden = true; drawExport(); };
 $('closeDone').onclick = () => $('exporter').close();
+$('exporter').onclose = () => $('preview').querySelector('video')?.pause();
+$('expMusic').onchange = e => { exp.music = e.target.checked; store.set('export', exp); };
+$('volume').oninput = e => { setVolume(+e.target.value); store.set('volume', +e.target.value); };
+// No frames are drawn in a hidden tab, so the sound must not run on.
+document.addEventListener('visibilitychange', () => { if (document.hidden) sound.stop(); });
 $('shareBtn').onclick = () => navigator.share({ files: [clipFile] }).catch(() => {});
 $('cancelExp').onclick = () => job?.abort();
 addEventListener('resize', measure);
@@ -428,6 +475,7 @@ $('lang').textContent = i18n.lang === 'zh' ? 'EN' : '中文';
 markRange();
 setDays(S.days);
 setCarSize(Math.min(200, Math.max(40, +store.get('carSize', 100) || 100)));
+setVolume(Math.min(100, Math.max(0, +store.get('volume', 70))));
 setTheme(S.theme);
 measure();
 syncDock();
