@@ -2,9 +2,13 @@ name: GitHub Release
 
 # Creates the GitHub Release for a tag, with the matching CHANGELOG section.
 #  - called by docker-publish.yml once the image of a pushed tag is published
-#  - manual run → fills in releases for existing tags that have none
+#  - change of this file on main → fills in v2.0.0 and v2.1.0, which predate it
+#  - manual run → the same for any other existing tags
 # A release that already exists is left as it is.
 on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/release.yml']
   workflow_call:
     inputs:
       tags:
@@ -33,7 +37,7 @@ jobs:
       - name: Create missing releases
         env:
           GH_TOKEN: ${{ github.token }}
-          TAGS: ${{ inputs.tags }}
+          TAGS: ${{ inputs.tags || 'v2.0.0 v2.1.0' }}
         run: |
           newest=$(git tag -l 'v*' --sort=-v:refname | head -n 1)
           for tag in $TAGS; do
