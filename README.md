@@ -384,7 +384,7 @@ docker compose up -d tesla-trail-map
 | `tile.openstreetmap.org` | 经典地图、备用底图 | 轨迹和仪表照常显示，背景为纯色 |
 | `s3.amazonaws.com/elevation-tiles-prod` | 山河立体的海拔数据 | 显示为平地 |
 
-需要支持 WebGL2 的浏览器（近几年的 Chrome、Edge、Safari、Firefox 均可）。导出在浏览器里完成，不依赖服务器，普通 `http://` 局域网地址也能用。
+需要支持 WebGL2 的浏览器（近几年的 Chrome、Edge、Safari、Firefox 均可）。渲染和导出都在观看者的浏览器里完成，容器只查数据库和发送网页，因此没有显卡的路由器、NAS 也能部署；普通 `http://` 局域网地址也能用。
 
 ---
 

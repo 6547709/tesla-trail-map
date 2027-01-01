@@ -379,7 +379,7 @@ The browser fetches base maps directly from these public services. Your drives a
 | `tile.openstreetmap.org` | Classic Map, fallback | trail and data still show on a plain background |
 | `s3.amazonaws.com/elevation-tiles-prod` | elevation for Terrain 3D | the land stays flat |
 
-A browser with WebGL2 is required. Export runs in the browser, without the server, and also works on plain `http://` LAN addresses.
+A browser with WebGL2 is required. Rendering and export both run in the viewer's browser. The container only queries the database and serves files, so a router or NAS without a GPU is fine. Export also works on plain `http://` LAN addresses.
 
 ---
 
