@@ -250,6 +250,10 @@ void main(){
     c = uPaint * (amb * (.55 + .45 * up) + .62 * dif);
     c += mix(vec3(.25), vec3(.16, .2, .28), uNight) * sky * (.18 + fres) * (1. + uMetal);
     c += pow(max(dot(N, H), 0.), mix(70., 24., uMetal)) * .55;
+    // Dark paint needs brighter reflections to stand out from a dark map.
+    float dark = 1. - smoothstep(.1, .4, max(uPaint.r, max(uPaint.g, uPaint.b)));
+    float rim = 1. - max(dot(N, uEye), 0.);
+    c += dark * vec3(.5, .56, .66) * (.08 * up + .75 * rim * rim) * mix(.55, 1., uNight);
   } else if (vMat < 1.5) {
     c = vec3(.035, .045, .06) + vec3(.3, .38, .48) * sky * (.22 + .9 * fres);
     c += pow(max(dot(N, H), 0.), 90.) * .7;

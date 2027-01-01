@@ -21,6 +21,7 @@ export class Stage {
         this.hudOn = true;
         this.journey = null;
         this.garage = {};
+        this.carSize = 1;                      // user factor on the default car length
         this.cars = [];
         this.time = 0;
         this.freeCamera = false;
@@ -137,12 +138,12 @@ export class Stage {
             }
         } else {
             const mpp = CameraPath.metresPerPixel(this.map.getCenter().lat, this.map.getZoom());
-            const px = clamp(Math.min(this.container.clientWidth, this.container.clientHeight) * 0.105, 46, 84);
+            const px = clamp(Math.min(this.container.clientWidth, this.container.clientHeight) * 0.063, 28, 50); // car length at 100 %
             for (const c of j.cars) {
-                const s = j.sampleCar(c, u), metres = px * mpp, g = this.garage[c.id] || {};
+                const s = j.sampleCar(c, u), metres = px * mpp * this.carSize, g = this.garage[c.id] || {};
                 const hex = PAINTS[g.paint]?.hex || this.trailHex(c.id);
                 frame.cars.push({
-                    x: s.x, y: s.y, z: s.z, hidden: s.hidden, heading: j.heading(s, metres * 0.45),
+                    x: s.x, y: s.y, z: s.z, hidden: s.hidden, heading: j.heading(s, px * mpp * 0.45),
                     metres, model: g.model || 'm3h', paint: hexRgb(hex), glow: this.colors[c.id],
                 });
             }

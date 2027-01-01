@@ -4,7 +4,7 @@
 
 > 配套 [TeslaMate](https://github.com/teslamate-org/teslamate) 使用的车辆行驶轨迹回放工具。
 > 后端 Go + Gin + pgx，前端 MapLibre GL + 自绘 WebGL2 轨迹层（无需构建步骤，全部内置在程序里）。
-> 当前版本：**v2.0.0** · 见 [CHANGELOG](./CHANGELOG.md)
+> 当前版本：**v2.1.0** · 见 [CHANGELOG](./CHANGELOG.md)
 
 ---
 
@@ -13,7 +13,7 @@
 - 🚗 **多车切换**：自动从数据库读取你的车辆列表，按车辆**名字**切换（不暴露内部 car_id）。
 - 🎨 **6 种风格随时切换**：霓虹都市（夜景 3D 楼宇）、山河立体（真实海拔地形）、速度热力（按车速变色）、光绘轨迹（所有行程同时生长，常走的路更亮）、极简海报、经典地图。
 - 🎥 **3 种镜头**：电影（俯冲跟车再拉远）、跟车、全景。播放中可随时拖动地图，再一键回到镜头。
-- 🏎️ **车库**：Model 3 / Y（含焕新版）、Y L、S、X、Cybertruck、Semi、初代 Roadster，共 10 款 3D 车模和 8 种车漆，每辆车单独设置。
+- 🏎️ **车库**：Model 3 / Y（含焕新版）、Y L、S、X、Cybertruck、Semi、初代 Roadster，共 10 款 3D 车模和 8 种车漆（默认黑色），每辆车单独设置；车身大小可用滑块调节。
 - 📊 **行车仪表**：车速、里程、时长、电量、海拔剖面，结尾显示行驶报告。
 - 📤 **导出 MP4 / GIF**：竖屏、方形、横屏，逐帧生成不掉帧，可加标题。默认隐藏起终点附近的路线，避免暴露住址。
 - ⏱️ **时间窗查询**：今天、7 / 30 / 90 天、一年或自定义，0.5× 到 5× 播放，进度条可拖动。
@@ -60,7 +60,7 @@ go run .
 每次发 `vX.Y` tag，GitHub Actions 自动构建并推送 `linux/amd64` + `linux/arm64` 多架构镜像到 GHCR：
 
 ```bash
-docker pull ghcr.io/6547709/tesla-trail-map:2.0.0
+docker pull ghcr.io/6547709/tesla-trail-map:2.1.0
 # 也可以用 :latest（最新 tag 发布时同步更新）
 docker pull ghcr.io/6547709/tesla-trail-map:latest
 
@@ -70,7 +70,7 @@ docker run -d --name tesla-trail-map -p 8080:8080 \
   -e DATABASE_USER=teslamate \
   -e DATABASE_PASS=your_password \
   -e DATABASE_NAME=teslamate \
-  ghcr.io/6547709/tesla-trail-map:2.0.0
+  ghcr.io/6547709/tesla-trail-map:2.1.0
 ```
 
 > Docker 会自动选你机器架构对应的层（x86_64 主机拿 amd64，Apple Silicon / 树莓派拿 arm64）。
@@ -78,14 +78,14 @@ docker run -d --name tesla-trail-map -p 8080:8080 \
 #### 自己构建
 
 ```bash
-docker build -t tesla-trail-map:2.0.0 .
+docker build -t tesla-trail-map:2.1.0 .
 docker run -d --name tesla-trail-map -p 8080:8080 \
   -e DATABASE_HOST=host.docker.internal \
   -e DATABASE_PORT=5432 \
   -e DATABASE_USER=teslamate \
   -e DATABASE_PASS=your_password \
   -e DATABASE_NAME=teslamate \
-  tesla-trail-map:2.0.0
+  tesla-trail-map:2.1.0
 ```
 
 #### 本地多架构构建（可选）
@@ -93,7 +93,7 @@ docker run -d --name tesla-trail-map -p 8080:8080 \
 ```bash
 docker buildx create --name multi --use 2>/dev/null || docker buildx use multi
 docker buildx build --platform linux/amd64,linux/arm64 \
-  --build-arg VERSION=v2.0.0 -t tesla-trail-map:2.0.0 --load .
+  --build-arg VERSION=v2.1.0 -t tesla-trail-map:2.1.0 --load .
 ```
 
 ---
@@ -108,7 +108,7 @@ docker buildx build --platform linux/amd64,linux/arm64 \
 # docker-compose.yml
 services:
   tesla-trail-map:
-    image: ghcr.io/6547709/tesla-trail-map:2.0.0
+    image: ghcr.io/6547709/tesla-trail-map:2.1.0
     container_name: tesla-trail-map
     restart: unless-stopped
     ports:
@@ -201,7 +201,7 @@ services:
 
   # ★ Trail Map（本项目）— 通过容器网络直连 database 服务
   tesla-trail-map:
-    image: ghcr.io/6547709/tesla-trail-map:2.0.0
+    image: ghcr.io/6547709/tesla-trail-map:2.1.0
     container_name: tesla-trail-map
     restart: unless-stopped
     depends_on:
@@ -364,8 +364,8 @@ docker compose up -d tesla-trail-map
 ```json
 {
   "name": "tesla-trail-map",
-  "version": "2.0.0",
-  "latest_version": "2.0.0",
+  "version": "2.1.0",
+  "latest_version": "2.1.0",
   "is_latest": true,
   "go": "go1.25.x"
 }

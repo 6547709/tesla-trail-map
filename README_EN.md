@@ -4,7 +4,7 @@
 
 > A drive-trail playback tool that pairs with [TeslaMate](https://github.com/teslamate-org/teslamate).
 > Backend: Go + Gin + pgx. Frontend: MapLibre GL + a custom WebGL2 trail layer (no build step, embedded in the binary).
-> Current version: **v2.0.0** · see the [CHANGELOG](./CHANGELOG.md)
+> Current version: **v2.1.0** · see the [CHANGELOG](./CHANGELOG.md)
 
 ---
 
@@ -13,7 +13,7 @@
 - 🚗 **Multi-vehicle switcher** — auto-detected from your DB; switch by **car name**, never by raw `car_id`.
 - 🎨 **6 switchable looks**: Neon City (3D night skyline), Terrain 3D (real elevation), Speed Heat (coloured by speed), Light Painting (all drives bloom at once, daily roads glow brighter), Poster, Classic Map.
 - 🎥 **3 cameras**: Cinematic (dive in, chase, pull out), Follow, Overview. Drag the map any time, one click brings the camera back.
-- 🏎️ **Garage**: Model 3 / Y (old and new), Y L, S, X, Cybertruck, Semi and the first Roadster as 10 3D models in 8 paints, set per car.
+- 🏎️ **Garage**: Model 3 / Y (old and new), Y L, S, X, Cybertruck, Semi and the first Roadster as 10 3D models in 8 paints (black by default), set per car; a slider sets the car size.
 - 📊 **Drive data**: speed, distance, time, battery, elevation profile and a closing report.
 - 📤 **MP4 / GIF export**: portrait, square or landscape, rendered frame by frame, with your own title. Roads near every start and end are left out by default, so your address stays private.
 - ⏱️ **Time ranges**: today, 7 / 30 / 90 days, one year or custom, 0.5× to 5× playback with a seek bar.
@@ -60,7 +60,7 @@ Every `vX.Y` tag triggers a GitHub Actions workflow that builds and pushes a
 multi-arch image (`linux/amd64` + `linux/arm64`) to GHCR:
 
 ```bash
-docker pull ghcr.io/6547709/tesla-trail-map:2.0.0
+docker pull ghcr.io/6547709/tesla-trail-map:2.1.0
 # or :latest (kept in sync with the most recent tag)
 docker pull ghcr.io/6547709/tesla-trail-map:latest
 
@@ -70,7 +70,7 @@ docker run -d --name tesla-trail-map -p 8080:8080 \
   -e DATABASE_USER=teslamate \
   -e DATABASE_PASS=your_password \
   -e DATABASE_NAME=teslamate \
-  ghcr.io/6547709/tesla-trail-map:2.0.0
+  ghcr.io/6547709/tesla-trail-map:2.1.0
 ```
 
 > Docker picks the right layer automatically — amd64 hosts get amd64,
@@ -79,14 +79,14 @@ docker run -d --name tesla-trail-map -p 8080:8080 \
 #### Build locally
 
 ```bash
-docker build -t tesla-trail-map:2.0.0 .
+docker build -t tesla-trail-map:2.1.0 .
 docker run -d --name tesla-trail-map -p 8080:8080 \
   -e DATABASE_HOST=host.docker.internal \
   -e DATABASE_PORT=5432 \
   -e DATABASE_USER=teslamate \
   -e DATABASE_PASS=your_password \
   -e DATABASE_NAME=teslamate \
-  tesla-trail-map:2.0.0
+  tesla-trail-map:2.1.0
 ```
 
 #### Build multi-arch locally (optional)
@@ -94,7 +94,7 @@ docker run -d --name tesla-trail-map -p 8080:8080 \
 ```bash
 docker buildx create --name multi --use 2>/dev/null || docker buildx use multi
 docker buildx build --platform linux/amd64,linux/arm64 \
-  --build-arg VERSION=v2.0.0 -t tesla-trail-map:2.0.0 --load .
+  --build-arg VERSION=v2.1.0 -t tesla-trail-map:2.1.0 --load .
 ```
 
 ---
@@ -109,7 +109,7 @@ Save the file below as `docker-compose.yml`, then `docker compose up -d`.
 # docker-compose.yml
 services:
   tesla-trail-map:
-    image: ghcr.io/6547709/tesla-trail-map:2.0.0
+    image: ghcr.io/6547709/tesla-trail-map:2.1.0
     container_name: tesla-trail-map
     restart: unless-stopped
     ports:
@@ -202,7 +202,7 @@ services:
 
   # ★ Trail Map (this project) — connects directly to the database service
   tesla-trail-map:
-    image: ghcr.io/6547709/tesla-trail-map:2.0.0
+    image: ghcr.io/6547709/tesla-trail-map:2.1.0
     container_name: tesla-trail-map
     restart: unless-stopped
     depends_on:
@@ -359,8 +359,8 @@ DB ping + pgxpool live stats:
 ```json
 {
   "name": "tesla-trail-map",
-  "version": "2.0.0",
-  "latest_version": "2.0.0",
+  "version": "2.1.0",
+  "latest_version": "2.1.0",
   "is_latest": true,
   "go": "go1.25.x"
 }
