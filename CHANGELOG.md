@@ -5,6 +5,37 @@ Format follows [Keep a Changelog](https://keepachangelog.com/) and Semantic Vers
 
 ---
 
+## [v2.0.0] – 2027-01-01
+
+### 🇨🇳 中文
+
+#### 新增
+- **6 种可切换风格**：霓虹都市、山河立体、速度热力、光绘轨迹、极简海报、经典地图。
+- **3 种镜头**：电影、跟车、全景；拖动地图可随时接管镜头。
+- **车库**：10 款特斯拉 3D 车模、8 种车漆，按车辆分别保存；首次按 TeslaMate 的车型自动选择。
+- **导出 MP4 / GIF**：竖屏、方形、横屏，自定义标题，默认隐藏每段行程起终点周围至少 400 米。
+- 播放条可暂停、拖动、调速；行车仪表、海拔剖面和结尾行驶报告；时间快捷按钮；中英文界面；手机布局。
+- `/trips` 每个点增加 `speed`、`elevation`、`battery_level`（无值时省略）。
+
+#### 变更
+- 前端由 Leaflet 改为 MapLibre GL，需要 WebGL2。前端文件移到 `web/` 并内嵌进二进制，不再依赖 unpkg / cdnjs。
+- 打开页面后自动播放最近 7 天（原来需要手动点击，默认是昨天和今天）。
+- 动画时长随里程自动计算，因此移除“智能速度推荐”提示；多辆车同时开始、同时结束。
+
+### 🇬🇧 English
+
+#### Added
+- **6 switchable looks**, **3 cameras**, a **garage** with 10 Tesla models and 8 paints, and **MP4 / GIF export** with a custom title. Export leaves out at least 400 m around every start and end by default.
+- Seek bar, pause, live speed change, drive data, elevation profile, closing report, quick ranges, Chinese / English UI, phone layout.
+- `/trips` points now carry `speed`, `elevation` and `battery_level` (omitted when unknown).
+
+#### Changed
+- Leaflet is replaced by MapLibre GL, WebGL2 required. The front-end moved to `web/` and is embedded in the binary, with no unpkg / cdnjs dependency.
+- The last 7 days play automatically when the page opens.
+- Playing time adapts to distance, so the speed recommendation toast is gone. Several cars now start and finish together.
+
+---
+
 ## [v1.6.8] – 2026-06-18
 
 ### 🇨🇳 中文

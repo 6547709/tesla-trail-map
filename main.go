@@ -3,13 +3,16 @@ package main
 import (
 	"compress/gzip"
 	"context"
+	"embed"
 	"errors"
 	"fmt"
 	"io"
+	"io/fs"
 	"log/slog"
 	"net/http"
 	"os"
 	"os/signal"
+	"path"
 	"runtime"
 	"strconv"
 	"strings"
@@ -22,24 +25,36 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
+// webFS holds the whole front-end (HTML, JS modules, vendored libraries), so
+// the binary is self-contained and no longer depends on third-party CDNs.
+//
+//go:embed web
+var webFS embed.FS
+
 var (
 	dbPool *pgxpool.Pool
 	logger *slog.Logger
 )
 
 // Version is the public release tag of this build. Bumped in lockstep with
-// CHANGELOG.md and the git tag (e.g. v1.6.8).
-const Version = "1.6.8"
+// CHANGELOG.md and the git tag (e.g. v2.0.0).
+const Version = "2.0.0"
 
 // LatestVersion is the latest released version this build is aware of.
 // Kept equal to Version on every release so /version can flag itself as
 // "up to date" without needing to call out to GitHub.
-const LatestVersion = "1.6.8"
+const LatestVersion = "2.0.0"
 
+// Position is one GPS sample. Speed / elevation / battery are nullable in
+// TeslaMate (streamed rows carry no battery level), hence the pointers:
+// a missing value is omitted from the JSON, while a real 0 is kept.
 type Position struct {
-	Latitude  float64 `json:"latitude"`
-	Longitude float64 `json:"longitude"`
-	Date      string  `json:"date"`
+	Latitude  float64  `json:"latitude"`
+	Longitude float64  `json:"longitude"`
+	Date      string   `json:"date"`
+	Speed     *float64 `json:"speed,omitempty"`         // km/h
+	Elevation *float64 `json:"elevation,omitempty"`     // m
+	Battery   *float64 `json:"battery_level,omitempty"` // %
 }
 
 type DriveWithPositions struct {
@@ -327,13 +342,15 @@ WITH d AS MATERIALIZED (
   WHERE start_date >= $1 AND end_date <= $2 %s
 ), ranked AS (
   SELECT p.drive_id, d.car_id, p.latitude, p.longitude, p.date,
+         p.speed, p.elevation, p.battery_level,
          row_number() OVER (PARTITION BY p.drive_id ORDER BY p.date) AS rn,
          count(*)    OVER (PARTITION BY p.drive_id)                  AS total
   FROM positions p
   JOIN d ON d.id = p.drive_id
   WHERE p.date >= $1 AND p.date <= $2
 )
-SELECT drive_id, car_id, latitude, longitude, date
+SELECT drive_id, car_id, latitude, longitude, date,
+       speed::float8, elevation::float8, battery_level::float8
 FROM ranked
 WHERE rn %% GREATEST(1, total / $3::bigint) = 0
    OR rn = 1
@@ -350,7 +367,8 @@ WITH d AS MATERIALIZED (
   SELECT id, car_id FROM drives
   WHERE start_date >= $1 AND end_date <= $2 %s
 )
-SELECT p.drive_id, d.car_id, p.latitude, p.longitude, p.date
+SELECT p.drive_id, d.car_id, p.latitude, p.longitude, p.date,
+       p.speed::float8, p.elevation::float8, p.battery_level::float8
 FROM positions p
 JOIN d ON d.id = p.drive_id
 WHERE p.date >= $1 AND p.date <= $2
@@ -390,7 +408,8 @@ ORDER BY p.drive_id, p.date`, carCond)
 		var driveID, carID int
 		var lat, lng float64
 		var ts time.Time
-		if err := rows.Scan(&driveID, &carID, &lat, &lng, &ts); err != nil {
+		var speed, elevation, battery *float64
+		if err := rows.Scan(&driveID, &carID, &lat, &lng, &ts, &speed, &elevation, &battery); err != nil {
 			return nil, fmt.Errorf("scan: %w", err)
 		}
 		d, ok := driveMap[driveID]
@@ -402,6 +421,9 @@ ORDER BY p.drive_id, p.date`, carCond)
 			Latitude:  lat,
 			Longitude: lng,
 			Date:      ts.Format(time.RFC3339),
+			Speed:     speed,
+			Elevation: elevation,
+			Battery:   battery,
 		})
 		posCount++
 	}
@@ -511,6 +533,48 @@ func gzipMiddleware() gin.HandlerFunc {
 	}
 }
 
+// ─── embedded front-end ───────────────────────────────────────────────────
+
+// assetTypes maps the extensions we ship to MIME types. Explicit on purpose:
+// the alpine runtime has no mime database, and browsers refuse to run ES
+// modules that are served as text/plain.
+var assetTypes = map[string]string{
+	".html":  "text/html; charset=utf-8",
+	".css":   "text/css; charset=utf-8",
+	".js":    "text/javascript; charset=utf-8",
+	".mjs":   "text/javascript; charset=utf-8",
+	".txt":   "text/plain; charset=utf-8",
+	".woff2": "font/woff2",
+}
+
+// assetETag is shared by every embedded file: they can only change together,
+// when a new binary is started.
+var assetETag = fmt.Sprintf(`"%s-%x"`, Version, time.Now().UnixNano())
+
+// serveAsset writes one embedded file, answering 304 when the browser already
+// holds the copy from this process. "no-cache" means "revalidate", so an
+// upgrade is picked up on the next page load without any cache busting.
+func serveAsset(c *gin.Context, name string) {
+	ctype, ok := assetTypes[path.Ext(name)]
+	if !ok {
+		c.JSON(http.StatusNotFound, gin.H{"message": "route not found"})
+		return
+	}
+	body, err := fs.ReadFile(webFS, "web/"+name)
+	if err != nil {
+		c.JSON(http.StatusNotFound, gin.H{"message": "route not found"})
+		return
+	}
+	c.Header("Cache-Control", "no-cache")
+	c.Header("ETag", assetETag)
+	// The gzip middleware has already announced an encoding; a 304 has no body.
+	if strings.Contains(c.GetHeader("If-None-Match"), assetETag) {
+		c.Status(http.StatusNotModified)
+		return
+	}
+	c.Data(http.StatusOK, ctype, body)
+}
+
 func main() {
 	if err := initDB(); err != nil {
 		logger.Error("database initialization failed", "error", err)
@@ -556,8 +620,6 @@ func main() {
 	// monitors all work. We do this by registering HEAD handlers explicitly
 	// (gin doesn't auto-mirror). Note: gin's HTTP server already strips the
 	// body for HEAD responses on the standard library side.
-	r.LoadHTMLFiles("map.html")
-
 	// register registers a handler for both GET and HEAD on the same path.
 	register := func(path string, h gin.HandlerFunc) {
 		r.GET(path, h)
@@ -567,9 +629,14 @@ func main() {
 	// B22 — handler shared between GET / and HEAD /. gin doesn't auto-mirror
 	// GETs to HEADs, so K8s/uptime probes that issue HEAD would 404 otherwise.
 	rootHandler := func(c *gin.Context) {
-		c.HTML(http.StatusOK, "map.html", nil)
+		serveAsset(c, "index.html")
 	}
 	register("/", rootHandler)
+	register("/assets/*file", func(c *gin.Context) {
+		// path.Clean on a rooted path cannot escape web/; embed.FS rejects
+		// ".." anyway.
+		serveAsset(c, strings.TrimPrefix(path.Clean(c.Param("file")), "/"))
+	})
 
 	register("/trips", func(c *gin.Context) {
 		startDate := c.Query("start_date")

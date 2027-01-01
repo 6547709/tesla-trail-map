@@ -3,17 +3,20 @@
 [English](./README_EN.md) · **简体中文**
 
 > 配套 [TeslaMate](https://github.com/teslamate-org/teslamate) 使用的车辆行驶轨迹回放工具。
-> 后端 Go + Gin + pgx，前端 Leaflet + leaflet.motion。
-> 当前版本：**v1.6.8** · 见 [CHANGELOG](./CHANGELOG.md)
+> 后端 Go + Gin + pgx，前端 MapLibre GL + 自绘 WebGL2 轨迹层（无需构建步骤，全部内置在程序里）。
+> 当前版本：**v2.0.0** · 见 [CHANGELOG](./CHANGELOG.md)
 
 ---
 
 ## ✨ 主要功能
 
 - 🚗 **多车切换**：自动从数据库读取你的车辆列表，按车辆**名字**切换（不暴露内部 car_id）。
-- 🗺️ **轨迹回放**：在 Leaflet + OpenStreetMap 上沿历史路径动画播放，带 Tesla 风格小车标记。
-- ⏱️ **时间窗查询**：起止时间 + 0.5x / 1x / 3x / 自定义速度。
-- 🧠 **智能速度推荐**：根据驾驶时长自动建议播放倍速（≥3h→3x，1-3h→1x，短而密集→0.5x）。
+- 🎨 **6 种风格随时切换**：霓虹都市（夜景 3D 楼宇）、山河立体（真实海拔地形）、速度热力（按车速变色）、光绘轨迹（所有行程同时生长，常走的路更亮）、极简海报、经典地图。
+- 🎥 **3 种镜头**：电影（俯冲跟车再拉远）、跟车、全景。播放中可随时拖动地图，再一键回到镜头。
+- 🏎️ **车库**：Model 3 / Y（含焕新版）、Y L、S、X、Cybertruck、Semi、初代 Roadster，共 10 款 3D 车模和 8 种车漆，每辆车单独设置。
+- 📊 **行车仪表**：车速、里程、时长、电量、海拔剖面，结尾显示行驶报告。
+- 📤 **导出 MP4 / GIF**：竖屏、方形、横屏，逐帧生成不掉帧，可加标题。默认隐藏起终点附近的路线，避免暴露住址。
+- ⏱️ **时间窗查询**：今天、7 / 30 / 90 天、一年或自定义，0.5× 到 5× 播放，进度条可拖动。
 - 🚀 **服务端抽稀**：默认 `max_points=2000` / 车，单趟 4 万点 → 2 千点，动画 60fps，不卡。
 - 🛡️ **强健性**：参数严格校验、超时友好提示、数据库连接池可观测、AbortController 防 race。
 - 📦 **Docker 一键部署**：多阶段构建，运行镜像基于 alpine。
@@ -57,7 +60,7 @@ go run .
 每次发 `vX.Y` tag，GitHub Actions 自动构建并推送 `linux/amd64` + `linux/arm64` 多架构镜像到 GHCR：
 
 ```bash
-docker pull ghcr.io/6547709/tesla-trail-map:1.6.8
+docker pull ghcr.io/6547709/tesla-trail-map:2.0.0
 # 也可以用 :latest（最新 tag 发布时同步更新）
 docker pull ghcr.io/6547709/tesla-trail-map:latest
 
@@ -67,7 +70,7 @@ docker run -d --name tesla-trail-map -p 8080:8080 \
   -e DATABASE_USER=teslamate \
   -e DATABASE_PASS=your_password \
   -e DATABASE_NAME=teslamate \
-  ghcr.io/6547709/tesla-trail-map:1.6.8
+  ghcr.io/6547709/tesla-trail-map:2.0.0
 ```
 
 > Docker 会自动选你机器架构对应的层（x86_64 主机拿 amd64，Apple Silicon / 树莓派拿 arm64）。
@@ -75,14 +78,14 @@ docker run -d --name tesla-trail-map -p 8080:8080 \
 #### 自己构建
 
 ```bash
-docker build -t tesla-trail-map:1.6.8 .
+docker build -t tesla-trail-map:2.0.0 .
 docker run -d --name tesla-trail-map -p 8080:8080 \
   -e DATABASE_HOST=host.docker.internal \
   -e DATABASE_PORT=5432 \
   -e DATABASE_USER=teslamate \
   -e DATABASE_PASS=your_password \
   -e DATABASE_NAME=teslamate \
-  tesla-trail-map:1.6.8
+  tesla-trail-map:2.0.0
 ```
 
 #### 本地多架构构建（可选）
@@ -90,7 +93,7 @@ docker run -d --name tesla-trail-map -p 8080:8080 \
 ```bash
 docker buildx create --name multi --use 2>/dev/null || docker buildx use multi
 docker buildx build --platform linux/amd64,linux/arm64 \
-  --build-arg VERSION=v1.6.8 -t tesla-trail-map:1.6.8 --load .
+  --build-arg VERSION=v2.0.0 -t tesla-trail-map:2.0.0 --load .
 ```
 
 ---
@@ -105,7 +108,7 @@ docker buildx build --platform linux/amd64,linux/arm64 \
 # docker-compose.yml
 services:
   tesla-trail-map:
-    image: ghcr.io/6547709/tesla-trail-map:1.6.8
+    image: ghcr.io/6547709/tesla-trail-map:2.0.0
     container_name: tesla-trail-map
     restart: unless-stopped
     ports:
@@ -198,7 +201,7 @@ services:
 
   # ★ Trail Map（本项目）— 通过容器网络直连 database 服务
   tesla-trail-map:
-    image: ghcr.io/6547709/tesla-trail-map:1.6.8
+    image: ghcr.io/6547709/tesla-trail-map:2.0.0
     container_name: tesla-trail-map
     restart: unless-stopped
     depends_on:
@@ -304,7 +307,7 @@ docker compose up -d tesla-trail-map
 ## 🌐 HTTP API
 
 ### `GET /`
-返回前端页面 `map.html`。
+返回前端页面。脚本和样式由 `/assets/*` 提供，全部内嵌在二进制中。
 
 ### `GET /cars`
 列出当前账号下所有车辆。
@@ -334,6 +337,8 @@ docker compose up -d tesla-trail-map
 | `car_id` | 否 | 车辆 ID，缺省 = 全部车辆 |
 | `max_points` | 否 | 服务端抽稀：每辆车最多保留 N 个点（含首末），缺省 = 不抽稀 |
 
+每个点返回 `latitude`、`longitude`、`date`，以及有值时的 `speed`（km/h）、`elevation`（米）、`battery_level`（%）。
+
 时间窗 **上限 365 天**，超过返回 400。
 
 错误码：
@@ -359,13 +364,27 @@ docker compose up -d tesla-trail-map
 ```json
 {
   "name": "tesla-trail-map",
-  "version": "1.6.8",
-  "latest_version": "1.6.8",
+  "version": "2.0.0",
+  "latest_version": "2.0.0",
   "is_latest": true,
   "go": "go1.25.x"
 }
 ```
-前端使用此接口比对当前版本与最新版本：相同则在 header 显示绿色 `v1.6 (latest)`，否则显示红色提示更新。
+前端在标题旁显示此版本号。
+
+---
+
+## 🗺️ 地图数据与隐私
+
+浏览器会直接访问以下公开服务获取底图，行程数据不会上传，但地图服务方能看到所请求的区域：
+
+| 服务 | 用途 | 访问不了时 |
+|---|---|---|
+| `tiles.openfreemap.org` | 矢量街道底图 | 自动改用 OpenStreetMap 图片底图 |
+| `tile.openstreetmap.org` | 经典地图、备用底图 | 轨迹和仪表照常显示，背景为纯色 |
+| `s3.amazonaws.com/elevation-tiles-prod` | 山河立体的海拔数据 | 显示为平地 |
+
+需要支持 WebGL2 的浏览器（近几年的 Chrome、Edge、Safari、Firefox 均可）。渲染和导出都在观看者的浏览器里完成，容器只查数据库和发送网页，因此没有显卡的路由器、NAS 也能部署；普通 `http://` 局域网地址也能用。
 
 ---
 
@@ -408,7 +427,10 @@ docker compose up -d tesla-trail-map
 ```
 .
 ├── main.go              # 后端：HTTP 路由 + DB 连接池 + SQL 查询
-├── map.html             # 前端：单页 HTML + Leaflet
+├── web/                 # 前端（go:embed 内嵌）
+│   ├── index.html / app.css
+│   ├── js/              # 风格、镜头、车模、轨迹层、仪表、导出
+│   └── vendor/          # 第三方库及其许可证
 ├── go.mod / go.sum      # Go 模块
 ├── Dockerfile           # 多阶段镜像构建
 ├── README.md            # 本文档（中文）

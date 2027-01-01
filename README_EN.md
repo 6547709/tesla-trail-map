@@ -3,17 +3,20 @@
 **English** · [简体中文](./README.md)
 
 > A drive-trail playback tool that pairs with [TeslaMate](https://github.com/teslamate-org/teslamate).
-> Backend: Go + Gin + pgx. Frontend: Leaflet + leaflet.motion.
-> Current version: **v1.6.8** · see the [CHANGELOG](./CHANGELOG.md)
+> Backend: Go + Gin + pgx. Frontend: MapLibre GL + a custom WebGL2 trail layer (no build step, embedded in the binary).
+> Current version: **v2.0.0** · see the [CHANGELOG](./CHANGELOG.md)
 
 ---
 
 ## ✨ Features
 
 - 🚗 **Multi-vehicle switcher** — auto-detected from your DB; switch by **car name**, never by raw `car_id`.
-- 🗺️ **Animated playback** of historical drives on Leaflet + OpenStreetMap with a Tesla-style car marker.
-- ⏱️ **Time-range queries** with 0.5x / 1x / 3x / custom playback speed.
-- 🧠 **Smart speed recommendation** based on total drive duration (≥3h→3x, 1-3h→1x, short-and-dense→0.5x).
+- 🎨 **6 switchable looks**: Neon City (3D night skyline), Terrain 3D (real elevation), Speed Heat (coloured by speed), Light Painting (all drives bloom at once, daily roads glow brighter), Poster, Classic Map.
+- 🎥 **3 cameras**: Cinematic (dive in, chase, pull out), Follow, Overview. Drag the map any time, one click brings the camera back.
+- 🏎️ **Garage**: Model 3 / Y (old and new), Y L, S, X, Cybertruck, Semi and the first Roadster as 10 3D models in 8 paints, set per car.
+- 📊 **Drive data**: speed, distance, time, battery, elevation profile and a closing report.
+- 📤 **MP4 / GIF export**: portrait, square or landscape, rendered frame by frame, with your own title. Roads near every start and end are left out by default, so your address stays private.
+- ⏱️ **Time ranges**: today, 7 / 30 / 90 days, one year or custom, 0.5× to 5× playback with a seek bar.
 - 🚀 **Server-side downsampling**: default `max_points=2000` per drive — 45k-point trips become 2k-point silky animations.
 - 🛡️ **Production-grade safety**: strict input validation, friendly timeout messages, observable pgxpool stats, AbortController to defeat races.
 - 📦 **One-shot Docker build** — multi-stage, alpine runtime.
@@ -57,7 +60,7 @@ Every `vX.Y` tag triggers a GitHub Actions workflow that builds and pushes a
 multi-arch image (`linux/amd64` + `linux/arm64`) to GHCR:
 
 ```bash
-docker pull ghcr.io/6547709/tesla-trail-map:1.6.8
+docker pull ghcr.io/6547709/tesla-trail-map:2.0.0
 # or :latest (kept in sync with the most recent tag)
 docker pull ghcr.io/6547709/tesla-trail-map:latest
 
@@ -67,7 +70,7 @@ docker run -d --name tesla-trail-map -p 8080:8080 \
   -e DATABASE_USER=teslamate \
   -e DATABASE_PASS=your_password \
   -e DATABASE_NAME=teslamate \
-  ghcr.io/6547709/tesla-trail-map:1.6.8
+  ghcr.io/6547709/tesla-trail-map:2.0.0
 ```
 
 > Docker picks the right layer automatically — amd64 hosts get amd64,
@@ -76,14 +79,14 @@ docker run -d --name tesla-trail-map -p 8080:8080 \
 #### Build locally
 
 ```bash
-docker build -t tesla-trail-map:1.6.8 .
+docker build -t tesla-trail-map:2.0.0 .
 docker run -d --name tesla-trail-map -p 8080:8080 \
   -e DATABASE_HOST=host.docker.internal \
   -e DATABASE_PORT=5432 \
   -e DATABASE_USER=teslamate \
   -e DATABASE_PASS=your_password \
   -e DATABASE_NAME=teslamate \
-  tesla-trail-map:1.6.8
+  tesla-trail-map:2.0.0
 ```
 
 #### Build multi-arch locally (optional)
@@ -91,7 +94,7 @@ docker run -d --name tesla-trail-map -p 8080:8080 \
 ```bash
 docker buildx create --name multi --use 2>/dev/null || docker buildx use multi
 docker buildx build --platform linux/amd64,linux/arm64 \
-  --build-arg VERSION=v1.6.8 -t tesla-trail-map:1.6.8 --load .
+  --build-arg VERSION=v2.0.0 -t tesla-trail-map:2.0.0 --load .
 ```
 
 ---
@@ -106,7 +109,7 @@ Save the file below as `docker-compose.yml`, then `docker compose up -d`.
 # docker-compose.yml
 services:
   tesla-trail-map:
-    image: ghcr.io/6547709/tesla-trail-map:1.6.8
+    image: ghcr.io/6547709/tesla-trail-map:2.0.0
     container_name: tesla-trail-map
     restart: unless-stopped
     ports:
@@ -199,7 +202,7 @@ services:
 
   # ★ Trail Map (this project) — connects directly to the database service
   tesla-trail-map:
-    image: ghcr.io/6547709/tesla-trail-map:1.6.8
+    image: ghcr.io/6547709/tesla-trail-map:2.0.0
     container_name: tesla-trail-map
     restart: unless-stopped
     depends_on:
@@ -305,7 +308,7 @@ The container ships with a `HEALTHCHECK` calling `/health` every 30s; `docker ps
 ## 🌐 HTTP API
 
 ### `GET /`
-Serves the SPA `map.html`.
+Serves the page. Scripts and styles come from `/assets/*`, all embedded in the binary.
 
 ### `GET /cars`
 Lists every vehicle for the current account.
@@ -329,6 +332,8 @@ Returns drives + downsampled position points within the requested window.
 | `end_date` | ✅ | must be later than `start_date` |
 | `car_id` | optional | omit = all vehicles |
 | `max_points` | optional | per-drive cap; omit = no downsampling |
+
+Each point carries `latitude`, `longitude`, `date` and, where known, `speed` (km/h), `elevation` (m) and `battery_level` (%).
 
 Hard window cap: **365 days**, otherwise 400.
 
@@ -354,13 +359,27 @@ DB ping + pgxpool live stats:
 ```json
 {
   "name": "tesla-trail-map",
-  "version": "1.6.8",
-  "latest_version": "1.6.8",
+  "version": "2.0.0",
+  "latest_version": "2.0.0",
   "is_latest": true,
   "go": "go1.25.x"
 }
 ```
-The frontend hits this endpoint to compare the running build against the latest known release: matched → green `v1.6 (latest)` pill in the header; mismatched → red badge prompting an update.
+The frontend shows this version next to the title.
+
+---
+
+## 🗺️ Map data and privacy
+
+The browser fetches base maps directly from these public services. Your drives are never uploaded, but the map services can see which areas are requested.
+
+| Service | Used for | If unreachable |
+|---|---|---|
+| `tiles.openfreemap.org` | vector street map | falls back to OpenStreetMap raster tiles |
+| `tile.openstreetmap.org` | Classic Map, fallback | trail and data still show on a plain background |
+| `s3.amazonaws.com/elevation-tiles-prod` | elevation for Terrain 3D | the land stays flat |
+
+A browser with WebGL2 is required. Rendering and export both run in the viewer's browser. The container only queries the database and serves files, so a router or NAS without a GPU is fine. Export also works on plain `http://` LAN addresses.
 
 ---
 
@@ -403,7 +422,10 @@ Why it works:
 ```
 .
 ├── main.go              # HTTP routes + DB pool + SQL
-├── map.html             # SPA frontend
+├── web/                 # front-end (go:embed)
+│   ├── index.html / app.css
+│   ├── js/              # themes, camera, cars, trail layer, HUD, export
+│   └── vendor/          # third-party libraries and licences
 ├── go.mod / go.sum
 ├── Dockerfile           # multi-stage build
 ├── README.md            # 中文 default
