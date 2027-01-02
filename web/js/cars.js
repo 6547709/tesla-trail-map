@@ -8,20 +8,20 @@
 // `plan` the half-width as a fraction of the full half-width.
 // screens: [windscreen ends, rear screen starts]; win: side window [front,
 // starts to taper, rear tip]; posts: dark pillars inside it; doors: shut lines.
-const PLAN = [[0, 0.74], [0.01, 0.82], [0.03, 0.9], [0.07, 0.96], [0.15, 1], [0.84, 1], [0.94, 0.955], [0.98, 0.9], [1, 0.82]];
+const PLAN = [[0, 0.6], [0.008, 0.71], [0.025, 0.82], [0.055, 0.91], [0.1, 0.97], [0.17, 1], [0.5, 0.99], [0.8, 1], [0.9, 0.965], [0.96, 0.9], [0.988, 0.83], [1, 0.74]];
 
-// Three boxes: bonnet, cabin, and a flat boot deck behind the rear screen.
+// One long arc from the nose to a short, high boot deck with a lip.
 const M3 = {
     L: 4.694, W: 1.85, clear: 0.14, wheel: 0.335, axles: [0.179, 0.792], plan: PLAN,
-    belt: [[0, 0.6], [0.02, 0.67], [0.1, 0.8], [0.25, 0.93], [0.4, 0.95], [0.7, 1.0], [0.86, 1.05], [0.965, 1.1], [0.985, 1.085], [1, 1.02]],
-    roof: [[0.265, 0.95], [0.335, 1.16], [0.41, 1.36], [0.5, 1.44], [0.59, 1.425], [0.68, 1.34], [0.76, 1.2], [0.835, 1.06]],
-    screens: [0.42, 0.635], win: [0.3, 0.63, 0.735], posts: [0.505], doors: [0.34, 0.505, 0.69],
+    belt: [[0, 0.665], [0.02, 0.7], [0.05, 0.745], [0.11, 0.83], [0.18, 0.895], [0.26, 0.935], [0.4, 0.95], [0.6, 0.975], [0.75, 1.0], [0.87, 1.03], [0.95, 1.052], [0.98, 1.066], [0.99, 1.055], [1, 1.0]],
+    roof: [[0.245, 0.945], [0.33, 1.15], [0.41, 1.325], [0.47, 1.41], [0.53, 1.443], [0.61, 1.42], [0.69, 1.355], [0.77, 1.235], [0.84, 1.11], [0.885, 1.035]],
+    screens: [0.43, 0.635], win: [0.285, 0.6, 0.77], posts: [0.505], doors: [0.325, 0.505, 0.69], boot: 0.9,
     head: 'almond', tail: 'c', chrome: true,
 };
 // Tall hatchback: the roof runs on over the rear axle and drops to a high tail.
 const MY = {
     L: 4.75, W: 1.92, clear: 0.17, wheel: 0.36, axles: [0.18, 0.788], plan: PLAN, clad: true,
-    belt: [[0, 0.72], [0.02, 0.8], [0.1, 0.94], [0.23, 1.05], [0.4, 1.07], [0.7, 1.11], [0.88, 1.17], [0.965, 1.21], [0.985, 1.19], [1, 1.1]],
+    belt: [[0, 0.79], [0.02, 0.825], [0.1, 0.94], [0.23, 1.05], [0.4, 1.07], [0.7, 1.11], [0.88, 1.17], [0.965, 1.21], [0.985, 1.19], [1, 1.1]],
     roof: [[0.235, 1.07], [0.305, 1.3], [0.39, 1.53], [0.49, 1.624], [0.62, 1.62], [0.76, 1.565], [0.865, 1.46], [0.93, 1.32], [0.975, 1.2]],
     screens: [0.4, 0.83], win: [0.275, 0.76, 0.885], posts: [0.49, 0.69], doors: [0.32, 0.49, 0.69],
     head: 'almond', tail: 'c',
@@ -40,14 +40,14 @@ export const CAR_MODELS = {
     // Long, low fastback: the rear screen slopes nearly to the tail.
     ms: {
         name: 'Model S', years: '2012–2026', L: 4.97, W: 1.964, clear: 0.13, wheel: 0.355, axles: [0.19, 0.786], plan: PLAN,
-        belt: [[0, 0.59], [0.02, 0.66], [0.1, 0.79], [0.27, 0.94], [0.42, 0.96], [0.7, 1.01], [0.86, 1.06], [0.965, 1.09], [0.985, 1.07], [1, 0.99]],
+        belt: [[0, 0.65], [0.02, 0.685], [0.1, 0.79], [0.27, 0.94], [0.42, 0.96], [0.7, 1.01], [0.86, 1.06], [0.965, 1.09], [0.985, 1.07], [1, 0.99]],
         roof: [[0.285, 0.955], [0.36, 1.17], [0.435, 1.35], [0.53, 1.44], [0.63, 1.425], [0.74, 1.33], [0.84, 1.19], [0.925, 1.07]],
         screens: [0.445, 0.68], win: [0.325, 0.68, 0.81], posts: [0.53], doors: [0.365, 0.53, 0.71],
         head: 'slim', tail: 'c-wide', chrome: true,
     },
     mx: {
         name: 'Model X', years: '2015–2026', L: 5.04, W: 2.0, clear: 0.18, wheel: 0.385, axles: [0.182, 0.771], plan: PLAN,
-        belt: [[0, 0.74], [0.02, 0.83], [0.1, 0.97], [0.22, 1.08], [0.4, 1.1], [0.7, 1.15], [0.88, 1.21], [0.965, 1.26], [0.985, 1.24], [1, 1.13]],
+        belt: [[0, 0.82], [0.02, 0.855], [0.1, 0.97], [0.22, 1.08], [0.4, 1.1], [0.7, 1.15], [0.88, 1.21], [0.965, 1.26], [0.985, 1.24], [1, 1.13]],
         roof: [[0.195, 1.08], [0.28, 1.35], [0.37, 1.58], [0.48, 1.684], [0.62, 1.68], [0.76, 1.62], [0.875, 1.5], [0.94, 1.36], [0.98, 1.25]],
         screens: [0.47, 0.84], win: [0.25, 0.75, 0.89], posts: [0.48, 0.69], doors: [0.31, 0.48, 0.69],
         head: 'slim', tail: 'c-wide', chrome: true,
@@ -72,7 +72,7 @@ export const CAR_MODELS = {
     roadster: {
         name: 'Roadster', tag: { zh: '初代', en: '1st gen' }, years: '2008–2012', L: 3.946, W: 1.85, clear: 0.13, wheel: 0.315, axles: [0.196, 0.792],
         plan: [[0, 0.56], [0.015, 0.7], [0.05, 0.84], [0.14, 0.98], [0.2, 1], [0.45, 0.94], [0.7, 0.99], [0.8, 1], [0.93, 0.94], [0.985, 0.84], [1, 0.74]],
-        belt: [[0, 0.48], [0.03, 0.57], [0.12, 0.71], [0.2, 0.78], [0.36, 0.78], [0.55, 0.81], [0.72, 0.91], [0.86, 0.93], [0.96, 0.95], [0.985, 0.92], [1, 0.84]],
+        belt: [[0, 0.54], [0.03, 0.59], [0.12, 0.71], [0.2, 0.78], [0.36, 0.78], [0.55, 0.81], [0.72, 0.91], [0.86, 0.93], [0.96, 0.95], [0.985, 0.92], [1, 0.84]],
         roof: [[0.325, 0.79], [0.4, 0.98], [0.47, 1.1], [0.54, 1.127], [0.62, 1.09], [0.69, 0.99], [0.745, 0.91]],
         screens: [0.475, 0.63], softTop: true, win: [0.38, 0.575, 0.64], posts: [], doors: [0.4, 0.62], scoop: true,
         head: 'almond', tail: 'dots',
@@ -103,17 +103,17 @@ export function guessModel(car) {
 }
 
 // ── geometry ───────────────────────────────────────────────────────────────
-const PAINT = 0, GLASS = 1, BLACK = 2, RIM = 3, HEAD = 4, TAIL = 5, ROOF = 6, LINE = 7;
+const PAINT = 0, GLASS = 1, BLACK = 2, RIM = 3, HEAD = 4, TAIL = 5, ROOF = 6, LINE = 7, LENS = 8, DARKRED = 9;
 
 // Lamps are ribbons on the skin: [path, drop of top edge, drop of bottom edge].
 // Path 0 is the middle of the bumper, 1 its corner, above 1 wraps down the side;
 // drops are metres below the shoulder line.
 const LAMPS = {
-    almond: [[0.56, 0.11, 0.13], [0.7, 0.07, 0.17], [1, 0.04, 0.18], [1.5, 0.035, 0.15], [2.1, 0.03, 0.04]],
-    slim: [[0.5, 0.1, 0.12], [0.75, 0.065, 0.13], [1, 0.05, 0.13], [1.5, 0.04, 0.11], [2.1, 0.03, 0.035]],
-    bar: [[0, 0.06, 0.09], [0.8, 0.06, 0.095], [1, 0.055, 0.1], [1.7, 0.045, 0.055]],
-    c: [[0.45, 0.13, 0.17], [0.6, 0.08, 0.2], [1, 0.06, 0.2], [1.3, 0.05, 0.17], [1.75, 0.05, 0.08]],
-    'c-wide': [[0.34, 0.1, 0.14], [0.55, 0.07, 0.17], [1, 0.05, 0.17], [1.4, 0.05, 0.13], [1.85, 0.05, 0.065]],
+    almond: [[0.6, 0.1, 0.13], [0.75, 0.07, 0.17], [1, 0.045, 0.195], [1.5, 0.035, 0.18], [2, 0.03, 0.13], [2.5, 0.025, 0.035]],
+    slim: [[0.52, 0.095, 0.12], [0.75, 0.07, 0.135], [1, 0.05, 0.14], [1.6, 0.035, 0.12], [2.2, 0.028, 0.075], [2.6, 0.025, 0.03]],
+    bar: [[0, 0.06, 0.085], [0.8, 0.06, 0.09], [1, 0.055, 0.095], [1.8, 0.045, 0.055]],
+    c: [[0.45, 0.11, 0.2], [0.6, 0.075, 0.235], [1, 0.055, 0.24], [1.5, 0.05, 0.19], [2.1, 0.05, 0.08]],
+    'c-wide': [[0.36, 0.1, 0.19], [0.5, 0.07, 0.205], [1, 0.05, 0.2], [1.5, 0.05, 0.16], [2.1, 0.05, 0.065]],
     blade: [[0, 0.03, 0.07], [1, 0.03, 0.07], [1.1, 0.03, 0.06]],
 };
 
@@ -173,20 +173,25 @@ function buildMesh(c) {
 
     // ── lower body ──
     const belt = f => curve(c.belt, f, sharp);
-    const side = c.side ?? [[0, 0.9], [0.14, 0.965], [0.42, 1], [0.68, 0.985], [0.88, 0.95], [1, 0.885]];
+    const side = c.side ?? [[0, 0.9], [0.1, 0.955], [0.22, 0.968], [0.38, 0.968], [0.55, 0.985], [0.7, 1], [0.8, 0.995], [0.89, 0.972], [0.95, 0.94], [1, 0.885]];
     const shoulder = side[side.length - 1][1];
     // The bumpers lean back above and tuck in below their most forward point.
-    const lean = q => (sharp ? 0.1 * Math.max(0, 0.75 - q) : 0.3 * Math.max(0, q - 0.6) ** 2 + 0.28 * Math.max(0, 0.35 - q) ** 1.5);
+    const soft = sharp ? 0.06 : 0.12;                     // how far the rounding of the bumpers reaches
+    const lean = (q, fr) => (sharp ? 0.1 * Math.max(0, 0.75 - q) : 0.17 * (1 - Math.sqrt(1 - clamp((q - 0.5) / 0.52, 0, 1) ** 2)) * (fr ? 1 : 0.35) + (fr ? 0 : 0.055 * Math.exp(-(((q - 0.72) / 0.13) ** 2))) + 0.3 * Math.max(0, 0.38 - q) ** 1.5);
+    const Ra = c.wheel + (sharp ? 0.09 : 0.055), wheelY = hw - (sharp || c.end ? 0.02 : 0.035), ww = c.wheelWidth ?? 0.24;
+    const arches = c.axles.filter(a => a < end);
     /** Point of the skin: u 0…1 across the bumper, then f along the side. */
     const skin = (front, u, f, z, lift = 0) => {
         const q = clamp((z - c.clear) / (belt(f) - c.clear), 0, 1), dir = front ? 1 : -1;
-        const near = Math.max(0, 1 - (front ? f : end - f) / 0.06) ** 2;
+        const near = Math.max(0, 1 - (front ? f : end - f) / soft) ** 2;
         const bulge = c.end && !front ? 0 : sharp ? 0.02 : 0.05;
-        const w = curve(c.plan, f, sharp) * hw * curve(side, q, sharp);
-        return [X(f) + dir * (bulge * (1 - u * u) + lift * (u < 1 ? 1 : near) - lean(q) * near * (c.end && !front ? 0 : 1)), u * w + (u < 1 ? 0 : lift), z];
+        let w = curve(c.plan, f, sharp) * hw * curve(side, q, sharp);
+        if (!sharp) for (const a of arches) {             // the wings swell around the wheels
+            const d = Math.hypot((f - a) * c.L, z - c.wheel) - Ra;
+            w += 0.026 * Math.exp(-((Math.max(0, d) / 0.13) ** 2)) * (1 - near);
+        }
+        return [X(f) + dir * (bulge * (1 - u * u) + lift * (u < 1 ? 1 : near) - lean(q, front) * near * (c.end && !front ? 0 : 1)), u * w + (u < 1 ? 0 : lift), z];
     };
-    const Ra = c.wheel + (sharp ? 0.09 : 0.055), wheelY = hw - 0.02, ww = c.wheelWidth ?? 0.24;
-    const arches = c.axles.filter(a => a < end);
     const archAt = f => {
         for (const a of arches) {
             const d = Math.abs(f - a) * c.L;
@@ -200,18 +205,21 @@ function buildMesh(c) {
         ...grid(0, end, sharp ? 1 : 60, [...cuts, ...(sharp ? [...c.belt, ...c.plan].map(p => p[0]) : [0.004, 0.01, 0.025, 0.04, 0.96, 0.975, 0.99, 0.996])]).map(f => [f < 0.5, 1, f]),
         ...(sharp ? [0] : [0.95, 0.85, 0.7, 0.5, 0.25, 0]).map(u => [false, u, end]),
     ];
-    const levels = sharp ? [0, 0.14, 1] : [0, 0.1, 0.22, 0.36, 0.52, 0.68, 0.8, 0.9, 1];
+    const levels = sharp ? [0, 0.14, 1] : [0, 0.1, 0.18, 0.28, 0.4, 0.5, 0.6, 0.7, 0.78, 0.85, 0.91, 0.96, 0.985, 1];
     patch(path.map(([fr, u, f]) => { const g = archAt(f), b = belt(f); return levels.map(t => skin(fr, u, f, g + t * (b - g))); }),
         (r, k) => (k === 0 && archAt(path[r][2]) === c.clear && archAt(path[r + 1][2]) === c.clear ? BLACK : PAINT));
 
     // Bonnet and boot: a slightly domed deck from shoulder to shoulder.
-    const domed = [1, 0.97, 0.9, 0.7, 0.4, 0], dome = sharp ? 0 : 0.045;
+    const domed = [1, 0.96, 0.9, 0.82, 0.72, 0.6, 0.4, 0.2, 0], dome = sharp ? 0 : 0.04;
+    // Front wings stand a little proud of the bonnet.
+    const wing = (f, v) => (sharp || c.end ? 0 : 0.022 * Math.exp(-(((v - 0.84) / 0.1) ** 2) - ((f - 0.13) / 0.08) ** 2));
     const deck = grid(0, end, sharp ? 1 : 50, c.belt.map(p => p[0]));
-    patch(deck.map(f => { const p = skin(f < 0.5, 1, f, belt(f)); return domed.map(v => [p[0], p[1] * v, p[2] + dome * (1 - v ** 4)]); }), () => PAINT);
-    for (const fr of [true, false]) {
-        const f = fr ? 0 : end, top = skin(fr, 1, f, belt(f));
-        patch([0, 0.25, 0.5, 0.75, 1].map(u => [skin(fr, u, f, belt(f)), [top[0], top[1] * u, top[2] + dome * (1 - u ** 4)]]), () => PAINT, true);
-    }
+    /** Point of the deck: v 1 at the shoulder, 0 on the centre line. */
+    const top = (f, v, lift = 0) => {
+        const fr = f < 0.5, p = skin(fr, 1, f, belt(f)), near = Math.max(0, 1 - (fr ? f : end - f) / soft) ** 2, b = c.end && !fr ? 0 : sharp ? 0.02 : 0.05;
+        return [p[0] + (fr ? 1 : -1) * b * (1 - v * v), p[1] * v, p[2] + dome * (1 - v ** 4) * (1 - near) + wing(f, v) + lift];
+    };
+    patch(deck.map(f => domed.map(v => top(f, v))), () => PAINT);
     patch([0.02, end - 0.02].map(f => [[X(f), hw * 0.66, c.clear + 0.03], [X(f), 0, c.clear + 0.03]]), () => BLACK, true);
 
     // ── cabin ──
@@ -219,7 +227,7 @@ function buildMesh(c) {
     const [s0, s1] = c.screens, [w0, w1, w2] = c.win;
     const posts = c.posts.flatMap(p => [p - 0.007, p + 0.007]);
     const fs = grid(r0, r1, sharp ? 1 : 56, [s0, s1, w0, w1, w2, ...posts, ...(sharp ? [c.hood, c.bed, ...c.roof.map(p => p[0]), ...c.belt.map(p => p[0])] : [])]);
-    const bow = sharp || c.end ? 0.02 : 0.09;             // screens curve back towards the pillars
+    const bow = sharp || c.end ? 0.02 : 0.11;             // screens curve back towards the pillars
     const shell = fs.map(f => {
         const at = (v, z, y) => [X(f > mid && c.end ? f : mid + (f - mid) * (1 - bow * v * v)), y, z];
         const e = mid + (f - mid) * (1 - bow), zb = belt(e), zc = Math.max(zb - 0.02, curve(c.roof, f, sharp));
@@ -228,11 +236,11 @@ function buildMesh(c) {
         const yb = curve(c.plan, e, sharp) * hw * shoulder * (sharp || c.end ? 1 : 0.985 - 0.13 * clamp((e - 0.55) / 0.35, 0, 1) ** 1.6);
         const ye = yb - Math.max(0, ze - zb) * tumble, yz = z => yb + (ye - yb) * clamp((z - zb) / Math.max(0.01, ze - zb), 0, 1);
         const lo = zb + 0.025, open = f <= w0 || f >= w2 ? 0 : f <= w1 ? 1 : 1 - ((f - w1) / (w2 - w1)) ** 1.5;
-        const hi = lo + Math.max(0, ze - (sharp ? 0.07 : 0.045) - lo) * open, trim = Math.min(hi, lo + 0.022);
+        const hi = lo + Math.max(0, ze - (sharp ? 0.07 : 0.03) - lo) * open, trim = Math.min(hi, lo + 0.022);
         return {
             f, hi: hi - lo,
             side: [zb - 0.04, lo, trim, hi, ze].map(z => at(1, Math.max(z, zb - 0.04), yz(z))),
-            top: [1, 0.93, 0.7, 0.4, 0].map(v => at(v, ze + crown * (1 - v * v), ye * v)),
+            top: [1, 0.95, 0.7, 0.4, 0].map(v => at(v, ze + crown * (1 - v * v), ye * v)),
         };
     });
     const mids = fs.slice(1).map((f, i) => (f + fs[i]) / 2);
@@ -257,9 +265,19 @@ function buildMesh(c) {
         return [skin(front, u, f, z - a, lift), skin(front, u, f, z - (a + b) / 2, lift), skin(front, u, f, z - b, lift)];
     }), () => mat, true);
     const dense = pts => pts.flatMap((p, i) => (i ? [1, 2, 3, 4].map(j => p.map((v, n) => pts[i - 1][n] + (v - pts[i - 1][n]) * j / 4)) : [p]));
-    ribbon(true, dense(LAMPS[c.head]), HEAD);
+    const inset = (pts, a, b) => dense(pts).map(([p, t, d]) => [p, t + (d - t) * a, t + (d - t) * b]);
+    if (c.head === 'almond' || c.head === 'slim') {       // lens with a light strip along its top edge
+        ribbon(true, dense(LAMPS[c.head]), LENS);
+        ribbon(true, inset(LAMPS[c.head], 0, 0.38), HEAD, 0.016);
+        ribbon(true, inset(LAMPS[c.head].slice(1, 4), 0.55, 0.85), HEAD, 0.016);
+    } else ribbon(true, dense(LAMPS[c.head]), HEAD);
     if (c.tail === 'dots') for (const u of [0.5, 0.76]) ribbon(false, [[u, 0.15, 0.2], [u + 0.05, 0.12, 0.23], [u + 0.13, 0.12, 0.23], [u + 0.18, 0.15, 0.2]], TAIL);
-    else if (c.tail) ribbon(false, dense(LAMPS[c.tail]), TAIL);
+    else if (c.tail === 'c' || c.tail === 'c-wide') {     // dark lens with a lit C, open towards the middle
+        ribbon(false, dense(LAMPS[c.tail]), DARKRED);
+        ribbon(false, inset(LAMPS[c.tail], 0, 0.3), TAIL, 0.016);
+        ribbon(false, inset(LAMPS[c.tail].slice(0, 4), 0.72, 1), TAIL, 0.016);
+        ribbon(false, inset([[0.95, ...LAMPS[c.tail][2].slice(1)], ...LAMPS[c.tail].slice(2, 4)], 0, 1), TAIL, 0.017);
+    } else if (c.tail) ribbon(false, dense(LAMPS[c.tail]), TAIL);
     const nose = belt(0) - c.clear;
     ribbon(true, dense([[0, nose * 0.72, nose * 0.9], [0.55, nose * 0.72, nose * 0.9], [0.8, nose * 0.78, nose * 0.88]]), BLACK, 0.012);
     if (!c.end) { const h = belt(1) - c.clear; 
@@ -270,9 +288,15 @@ function buildMesh(c) {
     const strip = (f0, f1, za, zb, mat, lift = 0.005, n = 1) => patch(Array.from({ length: n + 1 }, (_, i) => {
         const z = za + (zb - za) * i / n; return [skin(f0 < 0.5, 1, f0, z, lift), skin(f1 < 0.5, 1, f1, z, lift)];
     }), () => mat, true);
+    if (!sharp && !c.end) {                               // bonnet and boot shut lines
+        const seam = fv => patch(fv.map(([f, v], i) => { const g = Math.max(0, i - 1), h = Math.min(fv.length - 1, i + 1), along = Math.abs(fv[h][1] - fv[g][1]) > Math.abs(fv[h][0] - fv[g][0]) * 2; return along ? [top(f, v, 0.004), top(f + 0.0025, v, 0.004)] : [top(f, v, 0.004), top(f, v - 0.016, 0.004)]; }), () => LINE, true);
+        const cowl = c.roof[0][0];
+        seam(Array.from({ length: 25 }, (_, i) => [0.03 + (cowl + 0.03) * i / 24, 0.74 + 0.1 * i / 24]));
+        if (c.boot) { seam([0, 0.25, 0.5, 0.7, 0.8].map(v => [c.boot, v])); }
+    }
     for (const f of c.doors) {
         const z0 = Math.max(archAt(f - 0.006), archAt(f + 0.006), c.clear + 0.1 * (belt(f) - c.clear)) + 0.03;
-        strip(f, f + 0.013 / c.L, z0, belt(f), LINE, 0.005, 8);
+        strip(f, f + 0.013 / c.L, z0, belt(f) - 0.012, LINE, 0.005, 8);
     }
     for (const f of c.doors.slice(1)) strip(f - 0.055, f - 0.015, belt(f) - 0.125, belt(f) - 0.1, LINE);
     if (c.scoop) strip(0.645, 0.69, 0.42, 0.72, BLACK, 0.008, 3);
@@ -307,12 +331,17 @@ function buildMesh(c) {
     }
 
     for (const a of c.axles) {                            // wheels
-        const R = c.wheel, N = 40, y1 = wheelY, y0 = y1 - ww;
+        const R = c.wheel, N = 80, y1 = wheelY, y0 = y1 - ww;
         const P = (i, r, y) => { const t = i / N * 2 * Math.PI; return [X(a) + Math.cos(t) * r, y, R + Math.sin(t) * r]; };
         const ring = (...pts) => Array.from({ length: N + 1 }, (_, i) => pts.map(([r, y]) => P(i, r, y)));
-        patch(ring([R, y0], [R, y1 - 0.02], [R * 0.95, y1], [R * 0.76, y1]), () => BLACK, true);
-        patch(ring([R * 0.76, y1 + 0.002], [R * 0.7, y1 + 0.002]), () => RIM, true);
-        patch(ring([R * 0.7, y1 - 0.01], [R * 0.2, y1 + 0.004], [0, y1 + 0.004]), (i, k) => (k || i % 8 < 4 ? RIM : BLACK), true);
+        patch(ring([R, y0], [R, y1 - 0.02], [R * 0.96, y1], [R * 0.79, y1]), () => BLACK, true);
+        patch(ring([R * 0.79, y1 + 0.002], [R * 0.74, y1 + 0.002]), () => RIM, true);
+        // Ten slim spokes over a dark barrel, joined in pairs near the hub.
+        patch(ring([R * 0.74, y1 - 0.025], [0, y1 - 0.025]), () => BLACK, true);
+        patch(ring([R * 0.74, y1 - 0.004], [R * 0.4, y1], [R * 0.16, y1 - 0.004], [0, y1 - 0.004]), (i, k) => {
+            const j = i % 16;
+            return k === 2 || (k === 1 ? j > 2 && j < 13 && (j < 7 || j > 8) : j < 5 && j > 1 || j > 10 && j < 14) ? RIM : BLACK;
+        }, true);
     }
     return new Float32Array(out);
 }
@@ -336,14 +365,16 @@ void main(){
   float sky = smoothstep(-.1, .9, rf.z);
   float amb = mix(.62, .5, uNight);
   vec3 c; float a = 1.;
+  // What a car reflects outdoors: dark ground, a bright horizon, then sky.
+  float env = mix(.12, 1., smoothstep(-.06, .1, rf.z)) * mix(1., .55, smoothstep(.1, .95, rf.z));
   if (vMat < .5) {
-    c = uPaint * (amb * (.55 + .45 * up) + .62 * dif);
-    c += mix(vec3(.25), vec3(.16, .2, .28), uNight) * sky * (.18 + fres) * (1. + uMetal);
-    c += pow(max(dot(N, H), 0.), mix(70., 24., uMetal)) * .55;
+    c = uPaint * (amb * (.5 + .5 * up) + .6 * dif);
+    c += mix(vec3(.8, .86, .95), vec3(.42, .5, .68), uNight) * env * (.07 + .6 * fres) * (1. + uMetal);
+    c += pow(max(dot(N, H), 0.), mix(90., 24., uMetal)) * .6;
     // Dark paint needs brighter reflections to stand out from a dark map.
     float dark = 1. - smoothstep(.1, .4, max(uPaint.r, max(uPaint.g, uPaint.b)));
     float rim = 1. - max(dot(N, uEye), 0.);
-    c += dark * vec3(.5, .56, .66) * (.08 * up + .75 * rim * rim) * mix(.55, 1., uNight);
+    c += dark * vec3(.5, .56, .66) * (.07 * up + .12 * env + .5 * rim * rim) * mix(.6, 1., uNight);
   } else if (vMat < 1.5) {
     c = vec3(.05, .065, .085) + vec3(.34, .44, .56) * sky * (.34 + .9 * fres);
     c += pow(max(dot(N, H), 0.), 90.) * .7;
@@ -352,7 +383,9 @@ void main(){
   else if (vMat < 4.5) c = vec3(1., .98, .92) * 1.15;
   else if (vMat < 5.5) c = vec3(1., .07, .09) * mix(.85, 1.15, uNight);
   else if (vMat < 6.5) c = vec3(.02, .024, .03) + vec3(.2, .25, .32) * sky * (.1 + .8 * fres);  // glass roof
-  else c = uPaint * .28;                                                                        // shut lines
+  else if (vMat < 7.5) c = uPaint * .28;                                                        // shut lines
+  else if (vMat < 8.5) c = vec3(.2, .22, .25) + .35 * env;                                     // headlamp lens
+  else c = vec3(.34, .02, .03) + .12 * env;                                     // tail lamp lens
   o = vec4(min(c, 1.), a);
 }`;
 const FX_VS = `#version 300 es

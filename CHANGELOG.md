@@ -10,15 +10,15 @@ Format follows [Keep a Changelog](https://keepachangelog.com/) and Semantic Vers
 ### 🇨🇳 中文
 
 #### 修复
-- **车模型外形重做**：以前 10 款车都像同一辆掀背车。现在 Model 3 是有独立后备厢的三厢轿车，Model S 是长车头的溜背，Model Y / Y L / X 是更高的掀背 SUV，Cybertruck、Semi、初代 Roadster 也按各自的轮廓重做。
-- 新增轮拱、车窗轮廓、车门线、后视镜和前后保险杠；车窗与玻璃车顶分开上色，黑色车在地图上也能看清车头、车厢和车尾。
+- **车模型外形重做**：以前 10 款车都像同一辆掀背车。现在 Model 3 是一道弧线从车头连到短后备厢的三厢轿车，新老款的大灯和 C 形尾灯也分开画，Model S 是长车头的溜背，Model Y / Y L / X 是更高的掀背 SUV，Cybertruck、Semi、初代 Roadster 也按各自的轮廓重做。
+- 新增轮拱、车窗轮廓、车门线、机盖和后备厢接缝、后视镜、前后保险杠和多辐轮毂；车漆有了天空和地平线的反光；车窗与玻璃车顶分开上色，黑色车在地图上也能看清车头、车厢和车尾。
 - 车库里的缩略图改为更偏侧面的角度，方便分辨车型。
 
 ### 🇬🇧 English
 
 #### Fixed
-- **Car shapes redone**: all 10 models used to look like the same hatchback. Model 3 is now a three-box saloon with its own boot, Model S a long-nosed fastback, Model Y / Y L / X tall hatchbacks, and Cybertruck, Semi and the first Roadster follow their own outlines.
-- Wheel arches, window outlines, shut lines, mirrors and bumpers added. Screens and glass roof are shaded differently, so even a black car reads as bonnet, cabin and boot on the map.
+- **Car shapes redone**: all 10 models used to look like the same hatchback. Model 3 is now a saloon with one long arc from the nose to a short boot, with separate lamps for the old and new versions, Model S a long-nosed fastback, Model Y / Y L / X tall hatchbacks, and Cybertruck, Semi and the first Roadster follow their own outlines.
+- Wheel arches, window outlines, shut lines, mirrors, bumpers and multi-spoke wheels added, and the paint reflects sky and horizon. Screens and glass roof are shaded differently, so even a black car reads as bonnet, cabin and boot on the map.
 - Garage thumbnails show more of the side, which makes the models easier to tell apart.
 
 ---
