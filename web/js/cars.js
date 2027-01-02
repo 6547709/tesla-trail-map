@@ -28,32 +28,33 @@ const MY = {
 };
 
 export const CAR_MODELS = {
-    m3: { name: 'Model 3', years: '2017–2023', ...M3 },
+    m3: { name: 'Model 3', years: '2017–2023', ...M3, credit: 'Ameer Studio, CC BY 4.0' },
     m3h: { name: 'Model 3', tag: { zh: '焕新版', en: 'Highland' }, years: '2023–', ...M3, L: 4.72, head: 'slim', tail: 'c-wide', chrome: false, credit: 'RBLXSupercars, CC BY 4.0' },
-    my: { name: 'Model Y', years: '2020–2024', ...MY },
-    myj: { name: 'Model Y', tag: { zh: '焕新版', en: 'Juniper' }, years: '2025–', ...MY, L: 4.797, head: 'bar', tail: 'bar' },
+    my: { name: 'Model Y', years: '2020–2024', ...MY, credit: 'tonielpro520, CC BY 4.0' },
+    myj: { name: 'Model Y', tag: { zh: '焕新版', en: 'Juniper' }, years: '2025–', ...MY, L: 4.797, head: 'bar', tail: 'bar', credit: 'joyemeng, CC BY 4.0' },
     myl: {
         name: 'Model Y L', tag: { zh: '六座', en: '6 seats' }, years: '2025–', ...MY, L: 4.976, axles: [0.172, 0.783], head: 'bar', tail: 'bar',
         roof: [[0.225, 1.07], [0.295, 1.31], [0.375, 1.56], [0.47, 1.66], [0.64, 1.665], [0.79, 1.62], [0.885, 1.5], [0.945, 1.34], [0.98, 1.21]],
         screens: [0.385, 0.85], win: [0.265, 0.8, 0.91], posts: [0.47, 0.69], doors: [0.31, 0.47, 0.69],
+        credit: '763468712 / simonsmh, CC BY 4.0',
     },
     // Long, low fastback: the rear screen slopes nearly to the tail.
     ms: {
-        name: 'Model S', years: '2012–2026', L: 4.97, W: 1.964, clear: 0.13, wheel: 0.355, axles: [0.19, 0.786], plan: PLAN,
+        name: 'Model S', credit: '3D Hawk, CC BY 4.0', years: '2012–2026', L: 4.97, W: 1.964, clear: 0.13, wheel: 0.355, axles: [0.19, 0.786], plan: PLAN,
         belt: [[0, 0.65], [0.02, 0.685], [0.1, 0.79], [0.27, 0.94], [0.42, 0.96], [0.7, 1.01], [0.86, 1.06], [0.965, 1.09], [0.985, 1.07], [1, 0.99]],
         roof: [[0.285, 0.955], [0.36, 1.17], [0.435, 1.35], [0.53, 1.44], [0.63, 1.425], [0.74, 1.33], [0.84, 1.19], [0.925, 1.07]],
         screens: [0.445, 0.68], win: [0.325, 0.68, 0.81], posts: [0.53], doors: [0.365, 0.53, 0.71],
         head: 'slim', tail: 'c-wide', chrome: true,
     },
     mx: {
-        name: 'Model X', years: '2015–2026', L: 5.04, W: 2.0, clear: 0.18, wheel: 0.385, axles: [0.182, 0.771], plan: PLAN,
+        name: 'Model X', credit: 'jokergamer, CC BY 4.0', years: '2015–2026', L: 5.04, W: 2.0, clear: 0.18, wheel: 0.385, axles: [0.182, 0.771], plan: PLAN,
         belt: [[0, 0.82], [0.02, 0.855], [0.1, 0.97], [0.22, 1.08], [0.4, 1.1], [0.7, 1.15], [0.88, 1.21], [0.965, 1.26], [0.985, 1.24], [1, 1.13]],
         roof: [[0.195, 1.08], [0.28, 1.35], [0.37, 1.58], [0.48, 1.684], [0.62, 1.68], [0.76, 1.62], [0.875, 1.5], [0.94, 1.36], [0.98, 1.25]],
         screens: [0.47, 0.84], win: [0.25, 0.75, 0.89], posts: [0.48, 0.69], doors: [0.31, 0.48, 0.69],
         head: 'slim', tail: 'c-wide', chrome: true,
     },
     ct: {
-        name: 'Cybertruck', years: '2023–', L: 5.68, W: 2.03, clear: 0.26, wheel: 0.445, axles: [0.158, 0.798], sharp: true, tumble: 0.36, metal: true, clad: true,
+        name: 'Cybertruck', credit: 'CyberUI, MIT', years: '2023–', L: 5.68, W: 2.03, clear: 0.26, wheel: 0.445, axles: [0.158, 0.798], sharp: true, tumble: 0.36, metal: true, clad: true,
         plan: [[0, 0.93], [0.03, 0.98], [0.12, 1], [0.92, 1], [1, 0.96]],
         side: [[0, 0.95], [0.2, 0.975], [1, 1]],
         belt: [[0, 1.0], [0.03, 1.05], [0.25, 1.13], [0.7, 1.24], [1, 1.28]],
@@ -62,7 +63,7 @@ export const CAR_MODELS = {
         head: 'blade', tail: 'blade',
     },
     semi: {
-        name: 'Semi', years: '2022–', L: 7.0, W: 2.5, clear: 0.32, wheel: 0.52, axles: [0.17, 0.72, 0.9], tumble: 0.06, wheelWidth: 0.34, end: 0.63,
+        name: 'Semi', credit: 'Oleksii Rozumnyi, CC BY 4.0', years: '2022–', L: 5.9, W: 2.5, clear: 0.32, wheel: 0.52, axles: [0.17, 0.72, 0.9], tumble: 0.06, wheelWidth: 0.34, end: 0.63,
         plan: [[0, 0.5], [0.015, 0.64], [0.05, 0.8], [0.12, 0.93], [0.22, 1], [1, 1]],
         belt: [[0, 1.1], [0.02, 1.32], [0.08, 1.62], [0.17, 1.86], [0.3, 1.95], [1, 1.98]],
         roof: [[0.035, 1.42], [0.1, 2.1], [0.18, 2.72], [0.28, 3.25], [0.4, 3.55], [0.52, 3.66], [0.63, 3.68]],
@@ -445,24 +446,29 @@ const meshData = {};
 /** Vertex data of a detailed model file; the format is described in models/CREDITS.txt. */
 function parseModel(buf) {
     if (new TextDecoder().decode(new Uint8Array(buf, 0, 7)) !== 'TTMCAR1') throw new Error('not a car model');
-    const [nv, nt] = new Uint32Array(buf, 8, 2);
-    const pos = new Int16Array(buf, 16, nv * 3), nrm = new Int8Array(buf, 16 + nv * 6, nv * 3), mat = new Uint8Array(buf, 16 + nv * 9, nv);
-    const idx = new Uint32Array(buf, Math.ceil((16 + nv * 10) / 4) * 4, nt * 3), out = new Float32Array(nt * 21);
+    const [nv, nt] = new Uint32Array(buf, 8, 2), [unit] = new Float32Array(buf, 16, 1);
+    const pos = new Int16Array(buf, 20, nv * 3), nrm = new Int8Array(buf, 20 + nv * 6, nv * 3), mat = new Uint8Array(buf, 20 + nv * 9, nv);
+    const idx = new Uint32Array(buf, Math.ceil((20 + nv * 10) / 4) * 4, nt * 3), out = new Float32Array(nt * 21);
     idx.forEach((v, i) => {
-        for (let k = 0; k < 3; k++) { out[i * 7 + k] = pos[v * 3 + k] / 1e4; out[i * 7 + 3 + k] = nrm[v * 3 + k] / 127; }
+        for (let k = 0; k < 3; k++) { out[i * 7 + k] = pos[v * 3 + k] * unit; out[i * 7 + 3 + k] = nrm[v * 3 + k] / 127; }
         out[i * 7 + 6] = mat[v];
     });
     return out;
 }
 
-/** Swaps the drawn cars for the detailed models that ship with the app; until then, or on failure, the drawn car shows. */
-export async function loadModels() {
-    await Promise.all(Object.entries(CAR_MODELS).filter(([, c]) => c.credit).map(async ([id]) => {
+const loading = {};
+
+/**
+ * Swaps drawn cars for the detailed models that ship with the app. Until a
+ * model has arrived, or if it fails to, the drawn car shows.
+ */
+export function loadModels(ids) {
+    return Promise.all(ids.filter(id => CAR_MODELS[id].credit).map(id => loading[id] ??= (async () => {
         const res = await fetch(new URL(`../models/${id}.car`, import.meta.url));
         if (!res.ok) throw new Error(`model ${id}: HTTP ${res.status}`);
         meshData[id] = parseModel(await res.arrayBuffer());
-    }));
-    thumbs.clear();
+        for (const key of thumbs.keys()) if (key.startsWith(id + ',')) thumbs.delete(key);
+    })().catch(e => { delete loading[id]; console.warn(e); })));
 }
 
 export class CarRenderer {

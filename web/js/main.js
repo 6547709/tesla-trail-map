@@ -296,6 +296,9 @@ function setVolume(v) {
     syncSound();
 }
 
+/** Detailed models of the cars in use; the others follow once the garage is opened. */
+const loadGarageModels = () => loadModels(Object.values(S.garage).map(g => g.model)).then(() => stage.render());
+
 function drawGarage() {
     if (!S.cars.length) return;
     if (!S.cars.some(c => c.id === S.editing)) S.editing = S.carId || S.cars[0].id;
@@ -427,7 +430,10 @@ function measure() {
 function openPanel(id) {
     for (const p of document.querySelectorAll('.panel')) p.hidden = p.id !== id || !p.hidden;
     for (const b of document.querySelectorAll('[data-panel]')) b.classList.toggle('on', !$(b.dataset.panel).hidden);
-    if (id === 'garage' && !$('garage').hidden) drawGarage();
+    if (id === 'garage' && !$('garage').hidden) {
+        drawGarage();
+        for (const model of Object.keys(CAR_MODELS)) loadModels([model]).then(() => { if (!$('garage').hidden) drawGarage(); stage.render(); });
+    }
 }
 document.querySelectorAll('[data-panel]').forEach(b => { b.onclick = () => openPanel(b.dataset.panel); });
 document.addEventListener('pointerdown', e => { if (!e.target.closest('.panel, [data-panel]')) openPanel(null); });
@@ -501,5 +507,5 @@ globalThis.__stage = stage; // handy in the console and for automated checks
     drawPanels();
     measure();
     load();
-    loadModels().then(() => { stage.render(); drawGarage(); }).catch(e => console.warn(e));
+    loadGarageModels();
 })();

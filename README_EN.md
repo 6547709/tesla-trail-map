@@ -441,6 +441,6 @@ Why it works:
 Issues and PRs welcome. Open an Issue first for non-trivial features.
 
 ## 📄 License
-The Model 3 Highland car is adapted from "2024 Tesla Model 3" by RBLXSupercars (CC BY 4.0); see [web/models/CREDITS.txt](./web/models/CREDITS.txt).
+Except for the first Roadster, the cars are adapted from the work of several authors (CC BY 4.0; Cybertruck MIT): see [web/models/CREDITS.txt](./web/models/CREDITS.txt).
 
 No license declared yet; consider MIT or Apache-2.0 if you plan to open-source.

@@ -10,18 +10,18 @@ Format follows [Keep a Changelog](https://keepachangelog.com/) and Semantic Vers
 ### 🇨🇳 中文
 
 #### 修复
-- **车模型外形重做**：以前 10 款车都像同一辆掀背车。现在 Model 3 是一道弧线从车头连到短后备厢的三厢轿车，新老款的大灯和 C 形尾灯也分开画，Model S 是长车头的溜背，Model Y / Y L / X 是更高的掀背 SUV，Cybertruck、Semi、初代 Roadster 也按各自的轮廓重做。
-- 新增轮拱、车窗轮廓、车门线、机盖和后备厢接缝、后视镜、前后保险杠和多辐轮毂；车漆有了天空和地平线的反光；车窗与玻璃车顶分开上色，黑色车在地图上也能看清车头、车厢和车尾。
-- **Model 3 焕新版换成精细模型**：外形、灯组、轮毂都与实车高度一致，已打包进镜像，升级即可使用。模型改自 RBLXSupercars 的作品（CC BY 4.0，见 `web/models/CREDITS.txt`）。
-- 车库里的缩略图改为更偏侧面的角度，方便分辨车型。
+- **车模型换成实车级模型**：Model 3 新老款、Model Y 新老款、Model Y L、Model S、Model X、Cybertruck、Semi 都换成按实车外形制作的精细模型，以前看起来都像同一辆掀背车。初代 Roadster 为重新手绘的版本。
+- 模型已打包进镜像，升级即可使用；页面只先加载正在用的车型，其余的打开车库时再加载。
+- 车漆增加天空和地平线的反光；车库缩略图改为更偏侧面的角度。
+- 模型作者和许可见 `web/models/CREDITS.txt`，选中车型时车库底部也会显示。
 
 ### 🇬🇧 English
 
 #### Fixed
-- **Car shapes redone**: all 10 models used to look like the same hatchback. Model 3 is now a saloon with one long arc from the nose to a short boot, with separate lamps for the old and new versions, Model S a long-nosed fastback, Model Y / Y L / X tall hatchbacks, and Cybertruck, Semi and the first Roadster follow their own outlines.
-- Wheel arches, window outlines, shut lines, mirrors, bumpers and multi-spoke wheels added, and the paint reflects sky and horizon. Screens and glass roof are shaded differently, so even a black car reads as bonnet, cabin and boot on the map.
-- **Detailed Model 3 Highland**: body, lamps and wheels now closely match the real car; it ships inside the image. Adapted from a model by RBLXSupercars (CC BY 4.0, see `web/models/CREDITS.txt`).
-- Garage thumbnails show more of the side, which makes the models easier to tell apart.
+- **True-to-life car models**: Model 3 (old and Highland), Model Y (old and Juniper), Model Y L, Model S, Model X, Cybertruck and Semi now use detailed models shaped like the real cars; they used to look like one and the same hatchback. The first Roadster is redrawn.
+- The models ship inside the image. Only the cars in use are loaded at first, the rest when the garage is opened.
+- Paint reflects sky and horizon; garage thumbnails show more of the side.
+- Authors and licences are listed in `web/models/CREDITS.txt` and shown in the garage for the selected car.
 
 ---
 

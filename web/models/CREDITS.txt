@@ -1,16 +1,78 @@
-m3h.car - Model 3 (Highland)
+Detailed car models (*.car)
 
-Adapted from "2024 Tesla Model 3" by RBLXSupercars
-  https://sketchfab.com/RBLXSupercars
-  https://sketchfab.com/3d-models/2024-tesla-model-3-fd22be415215453693d67e33aa7812d0
-via https://github.com/e96031413/TESLA-Model3
-Licensed by its source under CC BY 4.0: http://creativecommons.org/licenses/by/4.0/
+None of these are Tesla's own models; neither Tesla nor the authors endorse
+this project. Car names are trademarks of Tesla, Inc.
 
-Changes: surfaces that cannot be seen from outside and the clear lamp covers
-removed, materials reduced to plain classes, converted to a compact format.
+CC BY 4.0, http://creativecommons.org/licenses/by/4.0/ :
 
-Not a Tesla model; neither Tesla nor the author endorses this project.
+m3h.car   "2024 Tesla Model 3" by RBLXSupercars (https://sketchfab.com/RBLXSupercars)
+          https://sketchfab.com/3d-models/2024-tesla-model-3-fd22be415215453693d67e33aa7812d0
+          via https://github.com/e96031413/TESLA-Model3
+m3.car    "Tesla 2018 Model 3" by Ameer Studio (https://sketchfab.com/uchiha.321abc)
+          https://sketchfab.com/3d-models/tesla-2018-model-3-5ef9b845aaf44203b6d04e2c677e444f
+my.car    "2021 Tesla Model Y" by tonielpro520 (https://sketchfab.com/tonielpro520)
+          https://sketchfab.com/3d-models/2021-tesla-model-y-59e2ead369984b1a85c800ff6cf6789d
+          adapted by ModelYMate (https://github.com/Franky-01/ModelYMate)
+myj.car   "Tesla Model Y 2025" by joyemeng (https://sketchfab.com/joyemeng)
+          https://sketchfab.com/3d-models/tesla-model-y-2025-a66f7673a09d4fcb84d37111433f05a9
+          adapted by Model Y Anatomy Studio (https://vision-less.com/model-y?lang=en)
+myl.car   "Tesla Model Y 2021" by 763468712 (https://sketchfab.com/763468712)
+          https://sketchfab.com/3d-models/tesla-model-y-2021-c0a86cac582d4b33aba0fb1b1912d970
+          lengthened into an approximate Model Y L by simonsmh (https://github.com/simonsmh/ItaStudio)
+ms.car    "Tesla Model S Plaid 2021" by 3D Hawk (https://sketchfab.com/lachie.mullard)
+          https://sketchfab.com/3d-models/tesla-model-s-plaid-2021-481866a0b23143b18e8e4e7f642cee53
+          adapted by ModelYMate
+mx.car    "Tesla Model X obj" by jokergamer (https://sketchfab.com/jokergamer)
+          https://sketchfab.com/3d-models/tesla-model-x-obj-e35b1b898dc54d87af212944bdac51f8
+semi.car  "Tesla Semi" by Oleksii Rozumnyi (https://sketchfab.com/Oleksii.Rozumnyi)
+          https://sketchfab.com/3d-models/tesla-semi-39ffc7c746184e0c9ebd5bbcd0b405dd
 
-Format (.car, little-endian): "TTMCAR1\0", vertex count u32, triangle count u32,
-positions i16x3 (0.1 mm; x forward, y left, z up), normals i8x3, material u8,
-padding to 4 bytes, indices u32x3. Material numbers: see web/js/cars.js.
+MIT:
+
+ct.car    "Electric pickup", Copyright (c) 2026 CyberUI contributors; licence below.
+
+All except m3h.car were taken from the versions adapted by CyberUI
+(https://github.com/DeaglePC/TeslamateCyberUI).
+
+Changes made here: scaled to the real length; surfaces that cannot be seen
+from outside and clear lamp covers removed; meshes simplified, shading evened
+out; materials reduced to plain classes; converted to the compact format below.
+
+Format (little-endian): "TTMCAR1\0", vertex count u32, triangle count u32,
+metres per unit f32, positions i16x3 (x forward, y left, z up), normals i8x3
+(/127), material u8, padding to 4 bytes, indices u32x3. Material numbers: see
+web/js/cars.js.
+
+----------------------------------------------------------------------------
+CyberUI parametric vehicle illustrations
+
+This notice covers the generator in frontend/scripts/vehicles, the generated
+Cybertruck illustration and its renders and Watch mesh, and the optional
+standalone sedan-mit.glb export. It does not cover the third-party
+highland.glb and its derivatives. See CREDITS.txt for those assets.
+
+Commercial use, modification and redistribution of the covered materials
+are permitted under the MIT terms below. Third-party trademarks, patents
+and designs are outside the scope of this license.
+
+The MIT License
+
+Copyright (c) 2026 CyberUI contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.

@@ -449,6 +449,6 @@ docker compose up -d tesla-trail-map
 
 ## 📄 License
 
-Model 3 焕新版车模改自 RBLXSupercars 的“2024 Tesla Model 3”（CC BY 4.0），来源和改动见 [web/models/CREDITS.txt](./web/models/CREDITS.txt)。
+除初代 Roadster 外，车模改自多位作者的作品（CC BY 4.0，Cybertruck 为 MIT），作者、来源和改动见 [web/models/CREDITS.txt](./web/models/CREDITS.txt)。
 
 仓库当前未声明 License；按 GitHub 默认私有版权处理。如要开源，建议加 MIT 或 Apache-2.0。
