@@ -4,7 +4,7 @@ import { CAR_MODELS, PAINTS, carThumbnail, guessModel } from './cars.js';
 import { buildJourney } from './data.js';
 import { dateRange, defaultTitle, km } from './hud.js';
 import { exportClip } from './exporter.js';
-import { TRACKS } from './music.js';
+import { TRACKS, beatPulse } from './music.js';
 import { Soundtrack } from './soundtrack.js';
 import { applyI18n, pick, setLang, state as i18n, t } from './i18n.js';
 
@@ -162,6 +162,10 @@ function stop() {
 let last = 0;
 const sound = new Soundtrack(() => syncSound());
 const trackId = () => (TRACKS[S.music] ? S.music : S.theme);
+stage.beat = at => {
+    const rate = stage.exporting ? 1 : S.rate;
+    return stage.path ? beatPulse(trackId(), (stage.path.intro + stage.run) / rate, at / rate) : 0;
+};
 /** Seconds between picture and sound, positive when the sound is ahead. */
 function soundLead() {
     if (S.music === 'off' || !sound.level) { sound.stop(); return 0; }

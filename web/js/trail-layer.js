@@ -3,7 +3,8 @@
 // Trails are instanced capsules evaluated as distance fields, accumulated with
 // MAX blending in an off-screen buffer. Overlapping joints therefore never
 // produce bright beads, and one draw call covers a whole year of driving.
-import { unitsPerMetre, invLat } from './data.js';
+import { unitsPerMetre, invLat, mercY } from './data.js';
+import { Scenery } from './fx.js';
 import { CarRenderer, CAR_MODELS, hexRgb, makeProgram, mul4 } from './cars.js';
 
 const VS = `#version 300 es
@@ -47,7 +48,7 @@ vec3 ramp(float x){ x = clamp(x, 0., 1.) * 5.; int i = min(int(x), 4); return mi
 void main(){
   vec2 ab = pb - pa; float h = clamp(dot(vp - pa, ab) / max(dot(ab, ab), 1e-6), 0., 1.);
   float d = length(vp - pa - ab * h) / vs, t = mix(kt.x, kt.y, h), heat = mix(kh.x, kh.y, h);
-  vec3 base = uMode == 1 ? ramp(mix(kt.z, kt.w, h)) : uMode == 2 ? ramp(heat) : vc;
+  vec3 base = uMode == 1 ? ramp(mix(kt.z, kt.w, h)) : uMode == 2 ? ramp(heat) : uMode == 3 ? mix(ramp(1. - abs(2. * fract(t * 5. - uFlowT * .22) - 1.)), vc, .2) : vc;
   float w = uWidth * (uMode == 2 ? mix(.7, 1.5, heat) : 1.);
   float core = 1. - smoothstep(w * .5 - .6 * uPx, w * .5 + .6 * uPx, d);
   float fresh = uTail > 0. ? exp(-(uNow - t) / uTail) : 0.;
@@ -81,7 +82,7 @@ export class TrailLayer {
     }
 
     setJourney(journey, colors) { this.journey = journey; this.colors = colors; this.dirty = true; }
-    setLook(look, exaggeration) { this.look = look; this.exaggeration = exaggeration; }
+    setLook(look, exaggeration, scene = null) { this.look = look; this.scene = scene; this.exaggeration = exaggeration; }
 
     onAdd(map, gl) {
         this.map = map;
@@ -89,6 +90,7 @@ export class TrailLayer {
         this.trail = makeProgram(gl, VS, FS);
         this.blit = makeProgram(gl, BLIT_VS, BLIT_FS);
         this.carsGl = new CarRenderer(gl);
+        this.scenery = new Scenery(gl);
         this.corner = gl.createBuffer();
         gl.bindBuffer(gl.ARRAY_BUFFER, this.corner);
         gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
@@ -107,6 +109,7 @@ export class TrailLayer {
     onRemove(map, gl) {
         this.#freeTargets();
         this.carsGl.destroy();
+        this.scenery.destroy();
         for (const s of [this.segs, this.heads]) { gl.deleteVertexArray(s.vao); gl.deleteBuffer(s.buf); }
         gl.deleteVertexArray(this.quad);
         gl.deleteBuffer(this.corner);
@@ -173,8 +176,8 @@ export class TrailLayer {
             const t = gl.createTexture(), fb = gl.createFramebuffer();
             gl.bindTexture(gl.TEXTURE_2D, t);
             gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA8, w, h);
-            gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
-            gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+            gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+            gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
             gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
             gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
             gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
@@ -240,7 +243,7 @@ export class TrailLayer {
         gl.uniform1f(u.uFlow, L.flow * (F.flow ?? 1));
         gl.uniform1f(u.uFlowT, F.clock * 0.9);
         gl.uniform3fv(u.uHot, hexRgb(L.hot));
-        gl.uniform1i(u.uMode, { car: 0, speed: 1, heat: 2 }[L.color]);
+        gl.uniform1i(u.uMode, { car: 0, speed: 1, heat: 2, flow: 3 }[L.color]);
         gl.uniform3fv(u.uRamp, (L.ramp || Array(6).fill('#ffffff')).flatMap(hexRgb));
         if (this.segs.count) {
             gl.bindVertexArray(this.segs.vao);
@@ -288,20 +291,28 @@ export class TrailLayer {
         gl.blendEquation(gl.FUNC_ADD);
     }
 
-    render(gl) {
+    render(gl, args) {
         if (!this.journey || !this.look || !this.size) return;
         gl.disable(gl.DEPTH_TEST); gl.disable(gl.STENCIL_TEST); gl.disable(gl.CULL_FACE);
         gl.depthMask(false);
         gl.enable(gl.BLEND);
         gl.blendEquation(gl.FUNC_ADD);
-        gl.useProgram(this.blit.p);
-        gl.uniform1i(this.blit.u.uT, 0);
         gl.activeTexture(gl.TEXTURE0);
         gl.bindVertexArray(this.quad);
+        const F = this.frame, now = {
+            t: F.clock, pulse: F.pulse || 0, px: this.size.w / this.map.getContainer().clientWidth, w: this.size.w, h: this.size.h,
+        };
+        if (this.scene) {
+            const c = this.map.getCenter(), at = { x: (c.lng + 180) / 360, y: mercY(c.lat) };
+            this.scenery.draw(this.scene, args.defaultProjectionData.mainMatrix, at, this.map.getZoom(), this.map.getBearing(), F.cars.find(k => !k.hidden), now);
+        }
         // Dark looks add light ("screen"), light looks lay down ink.
         gl.blendFunc(gl.ONE, this.look.screen ? gl.ONE_MINUS_SRC_COLOR : gl.ONE_MINUS_SRC_ALPHA);
         gl.bindTexture(gl.TEXTURE_2D, this.size.trailTex);
-        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+        if (this.look.finish) this.scenery.trail(this.look.finish, now);
+        gl.useProgram(this.blit.p);
+        gl.uniform1i(this.blit.u.uT, 0);
+        if (!this.look.finish) gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
         gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
         gl.bindTexture(gl.TEXTURE_2D, this.size.carTex);
         gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);

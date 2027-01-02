@@ -34,6 +34,7 @@ export class CameraPath {
      * @param {number} o.width    viewport in CSS px
      * @param {number} o.height
      * @param {object} o.insets   px covered by UI: {top,right,bottom,left}
+     * @param {number} [o.tilt]   camera pitch while driving, for looks with a horizon
      * @param {boolean} o.relief  3D terrain: keep the camera higher and tilted
      */
     constructor(map, journey, o) {
@@ -124,9 +125,9 @@ export class CameraPath {
         return {
             x: at(this.xs), y: at(this.ys), zoom: at(this.zs),
             bearing: cine ? at(this.bs) * 1 + 16 * Math.sin(t * 0.32) : 0,
-            pitch: cine ? 58 + 4 * Math.sin(t * 0.21) : this.relief ? 50 : 38,
+            pitch: cine ? (this.tilt || 58) + (this.tilt ? 1.5 : 4) * Math.sin(t * 0.21) : this.relief ? 50 : 38,
             // Car in the lower third: more road ahead than behind.
-            drop: cine ? 0.1 : 0,
+            drop: cine ? (this.tilt ? 0.2 : 0.1) : 0,
         };
     }
 
