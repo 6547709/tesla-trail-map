@@ -311,6 +311,8 @@ function drawGarage() {
         b.className = 'card' + (id === g.model ? ' on' : '');
         return b;
     }));
+    const { credit } = CAR_MODELS[g.model];
+    $('credit').textContent = credit ? `${t('modelBy')} ${credit}` : '';
     $('paints').replaceChildren(...Object.entries(PAINTS).map(([id, p]) => {
         const b = button(id === g.paint, () => change({ paint: id }));
         b.style.background = p.hex || `conic-gradient(${THEMES[S.theme].cars.slice(0, 4).join()},${THEMES[S.theme].cars[0]})`;
@@ -499,5 +501,5 @@ globalThis.__stage = stage; // handy in the console and for automated checks
     drawPanels();
     measure();
     load();
-    loadModels().then(any => { if (any) { stage.render(); drawGarage(); } }).catch(() => {});
+    loadModels().then(() => { stage.render(); drawGarage(); }).catch(e => console.warn(e));
 })();

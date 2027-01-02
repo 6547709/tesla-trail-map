@@ -29,7 +29,7 @@ const MY = {
 
 export const CAR_MODELS = {
     m3: { name: 'Model 3', years: '2017–2023', ...M3 },
-    m3h: { name: 'Model 3', tag: { zh: '焕新版', en: 'Highland' }, years: '2023–', ...M3, L: 4.72, head: 'slim', tail: 'c-wide', chrome: false },
+    m3h: { name: 'Model 3', tag: { zh: '焕新版', en: 'Highland' }, years: '2023–', ...M3, L: 4.72, head: 'slim', tail: 'c-wide', chrome: false, credit: 'RBLXSupercars, CC BY 4.0' },
     my: { name: 'Model Y', years: '2020–2024', ...MY },
     myj: { name: 'Model Y', tag: { zh: '焕新版', en: 'Juniper' }, years: '2025–', ...MY, L: 4.797, head: 'bar', tail: 'bar' },
     myl: {
@@ -442,7 +442,7 @@ export function mul4(a, b) {
 
 const meshData = {};
 
-/** Vertex data of a detailed model file: see "Detailed car models" in the README. */
+/** Vertex data of a detailed model file; the format is described in models/CREDITS.txt. */
 function parseModel(buf) {
     if (new TextDecoder().decode(new Uint8Array(buf, 0, 7)) !== 'TTMCAR1') throw new Error('not a car model');
     const [nv, nt] = new Uint32Array(buf, 8, 2);
@@ -455,17 +455,14 @@ function parseModel(buf) {
     return out;
 }
 
-/** Swaps drawn cars for the model files the server has. Resolves to true if any was loaded. */
+/** Swaps the drawn cars for the detailed models that ship with the app; until then, or on failure, the drawn car shows. */
 export async function loadModels() {
-    const ids = (await (await fetch('models')).json()).filter(id => CAR_MODELS[id]);
-    await Promise.all(ids.map(async id => {
-        try {
-            const res = await fetch(`models/${id}.car`);
-            if (res.ok) meshData[id] = parseModel(await res.arrayBuffer());
-        } catch (e) { console.warn(`model ${id}:`, e); }   // the drawn car stays
+    await Promise.all(Object.entries(CAR_MODELS).filter(([, c]) => c.credit).map(async ([id]) => {
+        const res = await fetch(new URL(`../models/${id}.car`, import.meta.url));
+        if (!res.ok) throw new Error(`model ${id}: HTTP ${res.status}`);
+        meshData[id] = parseModel(await res.arrayBuffer());
     }));
     thumbs.clear();
-    return ids.length > 0;
 }
 
 export class CarRenderer {

@@ -12,7 +12,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/) and Semantic Vers
 #### 修复
 - **车模型外形重做**：以前 10 款车都像同一辆掀背车。现在 Model 3 是一道弧线从车头连到短后备厢的三厢轿车，新老款的大灯和 C 形尾灯也分开画，Model S 是长车头的溜背，Model Y / Y L / X 是更高的掀背 SUV，Cybertruck、Semi、初代 Roadster 也按各自的轮廓重做。
 - 新增轮拱、车窗轮廓、车门线、机盖和后备厢接缝、后视镜、前后保险杠和多辐轮毂；车漆有了天空和地平线的反光；车窗与玻璃车顶分开上色，黑色车在地图上也能看清车头、车厢和车尾。
-- **精细车模型**：把 `.car` 模型文件放进 `models` 目录并挂载到容器，车库、地图和导出就会改用它；没有文件时使用自带的手绘车型。模型文件不随镜像发布。
+- **Model 3 焕新版换成精细模型**：外形、灯组、轮毂都与实车高度一致，已打包进镜像，升级即可使用。模型改自 RBLXSupercars 的作品（CC BY 4.0，见 `web/models/CREDITS.txt`）。
 - 车库里的缩略图改为更偏侧面的角度，方便分辨车型。
 
 ### 🇬🇧 English
@@ -20,7 +20,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/) and Semantic Vers
 #### Fixed
 - **Car shapes redone**: all 10 models used to look like the same hatchback. Model 3 is now a saloon with one long arc from the nose to a short boot, with separate lamps for the old and new versions, Model S a long-nosed fastback, Model Y / Y L / X tall hatchbacks, and Cybertruck, Semi and the first Roadster follow their own outlines.
 - Wheel arches, window outlines, shut lines, mirrors, bumpers and multi-spoke wheels added, and the paint reflects sky and horizon. Screens and glass roof are shaded differently, so even a black car reads as bonnet, cabin and boot on the map.
-- **Detailed car models**: put a `.car` model file in a `models` folder mounted into the container and the garage, map and exports use it; without one the drawn car is used. Model files are not part of the image.
+- **Detailed Model 3 Highland**: body, lamps and wheels now closely match the real car; it ships inside the image. Adapted from a model by RBLXSupercars (CC BY 4.0, see `web/models/CREDITS.txt`).
 - Garage thumbnails show more of the side, which makes the models easier to tell apart.
 
 ---

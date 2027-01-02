@@ -38,10 +38,6 @@ services:
       # DATABASE_STMT_TIMEOUT_MS: 15000
       # GIN_MODE: release
 
-    # Optional: detailed car models (<model id>.car), see README → "精细车模型"
-    volumes:
-      - ./models:/app/models:ro
-
     healthcheck:
       test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/health"]
       interval: 30s

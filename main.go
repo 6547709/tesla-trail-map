@@ -13,7 +13,6 @@ import (
 	"os"
 	"os/signal"
 	"path"
-	"path/filepath"
 	"runtime"
 	"strconv"
 	"strings"
@@ -546,6 +545,7 @@ var assetTypes = map[string]string{
 	".mjs":   "text/javascript; charset=utf-8",
 	".txt":   "text/plain; charset=utf-8",
 	".woff2": "font/woff2",
+	".car":   "application/octet-stream",
 }
 
 // assetETag is shared by every embedded file: they can only change together,
@@ -637,34 +637,6 @@ func main() {
 		// path.Clean on a rooted path cannot escape web/; embed.FS rejects
 		// ".." anyway.
 		serveAsset(c, strings.TrimPrefix(path.Clean(c.Param("file")), "/"))
-	})
-
-	// Detailed car models are the user's own files, mounted into the container.
-	modelsDir := envOr("MODELS_DIR", "/app/models")
-	register("/models", func(c *gin.Context) {
-		ids := []string{}
-		entries, _ := os.ReadDir(modelsDir) // no folder simply means no models
-		for _, e := range entries {
-			if id, ok := strings.CutSuffix(e.Name(), ".car"); ok && !e.IsDir() {
-				ids = append(ids, id)
-			}
-		}
-		c.Header("Cache-Control", "no-store")
-		c.JSON(http.StatusOK, ids)
-	})
-	register("/models/:file", func(c *gin.Context) {
-		name := c.Param("file")
-		if name != filepath.Base(name) || path.Ext(name) != ".car" {
-			c.JSON(http.StatusNotFound, gin.H{"message": "route not found"})
-			return
-		}
-		body, err := os.ReadFile(filepath.Join(modelsDir, name))
-		if err != nil {
-			c.JSON(http.StatusNotFound, gin.H{"message": "model not found"})
-			return
-		}
-		c.Header("Cache-Control", "no-cache")
-		c.Data(http.StatusOK, "application/octet-stream", body)
 	})
 
 	register("/trips", func(c *gin.Context) {

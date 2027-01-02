@@ -1,0 +1,16 @@
+m3h.car - Model 3 (Highland)
+
+Adapted from "2024 Tesla Model 3" by RBLXSupercars
+  https://sketchfab.com/RBLXSupercars
+  https://sketchfab.com/3d-models/2024-tesla-model-3-fd22be415215453693d67e33aa7812d0
+via https://github.com/e96031413/TESLA-Model3
+Licensed by its source under CC BY 4.0: http://creativecommons.org/licenses/by/4.0/
+
+Changes: surfaces that cannot be seen from outside and the clear lamp covers
+removed, materials reduced to plain classes, converted to a compact format.
+
+Not a Tesla model; neither Tesla nor the author endorses this project.
+
+Format (.car, little-endian): "TTMCAR1\0", vertex count u32, triangle count u32,
+positions i16x3 (0.1 mm; x forward, y left, z up), normals i8x3, material u8,
+padding to 4 bytes, indices u32x3. Material numbers: see web/js/cars.js.
