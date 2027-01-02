@@ -28,7 +28,7 @@ export class Stage {
         this.insets = { top: 0, right: 0, bottom: 0, left: 0 };
         this.map = new maplibregl.Map({
             container, style: { version: 8, sources: {}, layers: [] },
-            center: [116.4, 39.9], zoom: 9, maxPitch: 75, fadeDuration: 0,
+            center: [116.4, 39.9], zoom: 9, maxPitch: 82, fadeDuration: 0,
             attributionControl: false, localIdeographFontFamily: '"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif',
             canvasContextAttributes: { antialias: true }, refreshExpiredTiles: false,
         });
@@ -60,7 +60,7 @@ export class Stage {
     setTheme(id) {
         this.themeId = id;
         const relief = this.theme.map.relief;
-        this.layer.setLook(this.theme.trail, relief ? relief.exaggeration : 0);
+        this.layer.setLook(this.theme.trail, relief ? relief.exaggeration : 0, this.theme.scene);
         this.map.setStyle(buildStyle(this.theme, i18n.lang, this.rasterOnly), { diff: false });
         this.#colors();
         this.#lift();
@@ -108,7 +108,7 @@ export class Stage {
         const k = this.hudOn ? hudScale(width, height) : 0;
         const poster = this.theme.hud.layout === 'poster';
         this.path = new CameraPath(this.map, this.journey, {
-            mode: this.mode, run: this.run, clip: this.clip, width, height, relief: !!this.theme.map.relief,
+            mode: this.mode, tilt: this.theme.tilt, run: this.run, clip: this.clip, width, height, relief: !!this.theme.map.relief,
             insets: {
                 top: I.top + 24 + (poster ? 12 : 56) * k, bottom: I.bottom + 24 + (poster ? 130 : 120) * k,
                 left: I.left + 34, right: I.right + 34,
@@ -127,7 +127,7 @@ export class Stage {
         if (!this.freeCamera) this.map.jumpTo(this.path.at(t));
         const u = this.path.progress(t), look = this.theme.trail;
         const frame = {
-            u: t >= this.path.intro + this.run ? 1.0001 : u, clock: t, cars: [], heads: [],
+            u: t >= this.path.intro + this.run ? 1.0001 : u, clock: t, cars: [], heads: [], pulse: this.beat?.(t) || 0,
             tail: look.tail, flow: clamp((t - this.path.intro - this.run) / 1.2, 0.25, 1),
         };
         if (j.together) {

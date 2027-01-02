@@ -1,4 +1,5 @@
-// Looks. Each theme = basemap style + trail material + HUD palette + defaults.
+// Looks. Each theme = basemap style + trail material + HUD palette + defaults,
+// and optionally a scene from fx.js.
 import { DEM_TILES } from './terrain.js';
 
 const OMT = 'https://tiles.openfreemap.org/planet';
@@ -177,6 +178,60 @@ export const THEMES = {
         trail: { color: 'car', width: 4, glow: 0.75, glowRadius: 20, rest: 0.72, opacity: 1, tail: 0.05, hot: '#ffffff', flow: 0.55, screen: true, night: 1 },
         cars: ['#21e6ff', '#ff2bd6', '#b6ff3c', '#ffb12b', '#8d7bff', '#ff5d5d'],
         hud: { ink: '#eef2ff', dim: '#9aa5dc', accent: '#21e6ff', accent2: '#ff2bd6', veil: '6,6,22', glow: true },
+    },
+    sunset: {
+        name: { zh: '落日狂飙', en: 'Sunset Rush' },
+        hint: { zh: '复古霓虹网格，迎着落日飞驰', en: 'Neon grid into a retro sun' },
+        swatch: 'repeating-linear-gradient(0deg,#0000 0 7px,#ff2f92aa 7px 8px) 0 100%/100% 42% no-repeat,radial-gradient(circle at 50% 58%,#ffe14d 0,#ff3d7f 30%,#0000 31%),linear-gradient(#170a3a,#7a1670 50%,#ff5a6e 58%,#16062e 59%)',
+        camera: 'cinematic', tilt: 79, scene: 'sunset',
+        map: {
+            land: '#12062a', water: '#0a0a3c', shore: '#5a2aa8', border: '#4a2270', building: '#1d0b40',
+            extrude: ['#2c1060', '#6a1c8c', '#ff3d9a'], roadGlow: 0.12,
+            roads: { street: '#2e1458', major: '#4b1d78', motorway: '#7a2a9a' },
+            label: '#ffc2ec', halo: '#1a0836', sky: ['#1a0a3c', '#ff4f7a', '#3a1058'],
+            raster: night({ 'raster-saturation': -1, 'raster-opacity': 0.35 }),
+        },
+        trail: {
+            color: 'flow', width: 5, glow: 0.85, glowRadius: 22, rest: 0.92, opacity: 1, tail: 0.05, hot: '#fffbe0', flow: 0.5, screen: true, night: 1,
+            ramp: ['#ff2f92', '#ff4b6e', '#ff7a3d', '#ffb52e', '#ffe14d', '#fff3a8'],
+        },
+        cars: ['#ffb52e', '#33e1ff', '#ff4fd0', '#a6ff4d', '#b48cff', '#ffffff'],
+        hud: { ink: '#fff2fb', dim: '#e0a6d8', accent: '#ffcf3d', accent2: '#ff2f92', veil: '18,5,42', glow: true, openSky: true },
+    },
+    lava: {
+        name: { zh: '熔岩烈焰', en: 'Lava Burn' },
+        hint: { zh: '大地开裂，轨迹燃起火焰', en: 'Cracked earth, a trail on fire' },
+        swatch: 'radial-gradient(ellipse at 30% 110%,#ffd24a 0,#ff6a10 22%,#a81c00 42%,#0000 64%),radial-gradient(ellipse at 85% 0,#ff5a10 0,#5a0f00 24%,#0000 46%),#120a08',
+        camera: 'cinematic', scene: 'lava',
+        map: {
+            land: '#0e0a09', water: '#1a0704', shore: '#5a1606', border: '#40180c', building: '#17100e',
+            extrude: ['#1d1411', '#4a1a0c', '#d9480a'],
+            roads: { street: '#221612', major: '#341d15', motorway: '#4a2618' },
+            label: '#d9a68c', halo: '#0e0806', sky: ['#0a0504', '#4a1204', '#160805'],
+            raster: night({ 'raster-saturation': -1, 'raster-brightness-min': 0.3, 'raster-opacity': 0.6 }),
+        },
+        trail: {
+            color: 'flow', width: 5, glow: 0.7, glowRadius: 18, rest: 0.95, opacity: 1, tail: 0.05, hot: '#fffbe0', flow: 0.3, screen: true, night: 1, finish: 'flame',
+            ramp: ['#ff4a08', '#ff6a10', '#ff8a1a', '#ffae2e', '#ffd24a', '#fff0b0'],
+        },
+        cars: ['#ff7a1a', '#3fd0ff', '#ffe14a', '#ff4f8a', '#9dff6b', '#ffffff'],
+        hud: { ink: '#fff4ea', dim: '#c99a84', accent: '#ff8a1a', accent2: '#ff3a10', veil: '12,6,4', glow: true },
+    },
+    matrix: {
+        name: { zh: '数字矩阵', en: 'Digital Matrix' },
+        hint: { zh: '代码雨、声呐扫描、故障闪烁', en: 'Code rain, sonar, glitches' },
+        swatch: 'repeating-linear-gradient(90deg,#0000 0 9px,#020a06 9px 12px),repeating-linear-gradient(0deg,#0000 0 4px,#020a06 4px 6px),linear-gradient(200deg,#eafff2,#19ff7a 24%,#067a3a 55%,#01150b)',
+        camera: 'cinematic', scene: 'matrix',
+        map: {
+            land: '#020806', water: '#03130d', shore: '#0b4a2c', border: '#0e4a2e', building: '#06170f',
+            extrude: ['#06281a', '#0b6a3e', '#19ff7a'], roadGlow: 0.14,
+            roads: { minor: '#07221a', street: '#0a3324', major: '#0d5236', motorway: '#128a55' },
+            label: '#7dffb4', halo: '#020806', sky: ['#010604', '#06301c', '#020a06'],
+            raster: night({ 'raster-saturation': -1, 'raster-opacity': 0.35 }),
+        },
+        trail: { color: 'car', width: 4, glow: 0.8, glowRadius: 18, rest: 0.8, opacity: 1, tail: 0.04, hot: '#ffffff', flow: 1, screen: true, night: 1, finish: 'glitch' },
+        cars: ['#3dff8f', '#ffe14a', '#4ad8ff', '#ff5d8a', '#c79bff', '#ffffff'],
+        hud: { ink: '#e8fff1', dim: '#74b894', accent: '#3dff8f', accent2: '#e8fff1', veil: '1,7,4', glow: true },
     },
     terrain: {
         name: { zh: '山河立体', en: 'Terrain 3D' },

@@ -42,10 +42,11 @@ function loadScript(src) {
     });
 }
 
-async function videoSink(width, height, fps) {
+async function videoSink(width, height, fps, busy) {
     if (!globalThis.HME) await loadScript(new URL('../vendor/h264-mp4-encoder.min.js', import.meta.url).href);
     const enc = await HME.createH264MP4WorkerEncoder({
-        width, height, frameRate: fps, speed: 3, quantizationParameter: Math.min(width, height) < 1000 ? 24 : 26, groupOfPictures: fps,
+        width, height, frameRate: fps, speed: 3, // Scenes in motion everywhere would otherwise make very large files.
+        quantizationParameter: (Math.min(width, height) < 1000 ? 24 : 26) + (busy ? 3 : 0), groupOfPictures: fps,
     });
     return {
         type: 'video/mp4', ext: 'mp4',
@@ -103,7 +104,7 @@ export async function exportClip(stage, o) {
     let sink = null, music = null, complete = true;
     stage.exporting = true;
     try {
-        sink = o.format === 'gif' ? gifSink(size.width, size.height, o.fps) : await videoSink(size.width, size.height, o.fps);
+        sink = o.format === 'gif' ? gifSink(size.width, size.height, o.fps) : await videoSink(size.width, size.height, o.fps, !!stage.theme.scene);
         // The map itself takes on the output shape, scaled to fit the window.
         const fit = Math.min(view.clientWidth * 0.92 / size.cssW, view.clientHeight * 0.8 / size.cssH, 1);
         box.style.cssText = `position:absolute;left:50%;top:46%;right:auto;bottom:auto;width:${size.cssW}px;height:${size.cssH}px;transform:translate(-50%,-50%) scale(${fit})`;

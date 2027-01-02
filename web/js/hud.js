@@ -63,7 +63,7 @@ export function drawHud(c, W, H, o) {
         g.addColorStop(0, `rgba(${p.veil},${a})`); g.addColorStop(1, `rgba(${p.veil},0)`);
         c.fillStyle = g; c.fillRect(0, Math.min(y0, y1), W, Math.abs(y1 - y0));
     };
-    veil(0, I.top + 130 * k, 0.78);
+    veil(0, I.top + 130 * k, p.openSky ? 0.3 : 0.78);
     veil(H, H - I.bottom - 170 * k, 0.86);
     if (p.glow) { c.shadowColor = p.accent; }
     const glow = v => { c.shadowBlur = p.glow ? v * k : 0; };

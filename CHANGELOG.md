@@ -5,6 +5,28 @@ Format follows [Keep a Changelog](https://keepachangelog.com/) and Semantic Vers
 
 ---
 
+## [v2.3.0] – 2027-01-02
+
+### 🇨🇳 中文
+
+#### 新增
+- **3 种新风格**：落日狂飙（复古霓虹网格，迎着落日飞驰）、熔岩烈焰（大地开裂，轨迹燃起火焰）、数字矩阵（代码雨、声呐扫描、故障闪烁）。画面会随配乐的节拍闪动，导出后也一样。
+- 风格增加到 9 种，每种配一首曲子。
+
+#### 变更
+- **配乐重做**：保留“红线转速”，其余 5 首换掉，共新写 8 首节拍强烈的电子乐，包括合成器、Trance、浩室、Phonk、鼓打贝斯等。每首都从第一小节就有鼓点，中段有停顿和爆发。
+
+### 🇬🇧 English
+
+#### Added
+- **3 new looks**: Sunset Rush (neon grid into a retro sun), Lava Burn (cracked earth, a trail on fire) and Digital Matrix (code rain, sonar, glitches). They pulse to the beat of the music, in exports too.
+- That makes 9 looks, each with its own piece.
+
+#### Changed
+- **New music**: “Redline” stays, the other five pieces are replaced. Eight new ones with a strong beat, from outrun and trance to house, phonk and drum and bass, with drums from the first bar and a break before the drop.
+
+---
+
 ## [v2.2.0] – 2027-01-01
 
 ### 🇨🇳 中文
