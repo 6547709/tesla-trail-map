@@ -5,6 +5,26 @@ Format follows [Keep a Changelog](https://keepachangelog.com/) and Semantic Vers
 
 ---
 
+## [v2.3.1] – 2027-01-02
+
+### 🇨🇳 中文
+
+#### 修复
+- **车模型换成实车级模型**：Model 3 新老款、Model Y 新老款、Model Y L、Model S、Model X、Cybertruck、Semi 都换成按实车外形制作的精细模型，以前看起来都像同一辆掀背车。初代 Roadster 为重新手绘的版本。
+- 模型已打包进镜像，升级即可使用；页面只先加载正在用的车型，其余的打开车库时再加载。
+- 车漆增加天空和地平线的反光；车库缩略图改为更偏侧面的角度。
+- 模型作者和许可见 `web/models/CREDITS.txt`，选中车型时车库底部也会显示。
+
+### 🇬🇧 English
+
+#### Fixed
+- **True-to-life car models**: Model 3 (old and Highland), Model Y (old and Juniper), Model Y L, Model S, Model X, Cybertruck and Semi now use detailed models shaped like the real cars; they used to look like one and the same hatchback. The first Roadster is redrawn.
+- The models ship inside the image. Only the cars in use are loaded at first, the rest when the garage is opened.
+- Paint reflects sky and horizon; garage thumbnails show more of the side.
+- Authors and licences are listed in `web/models/CREDITS.txt` and shown in the garage for the selected car.
+
+---
+
 ## [v2.3.0] – 2027-01-02
 
 ### 🇨🇳 中文

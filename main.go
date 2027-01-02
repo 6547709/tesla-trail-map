@@ -37,13 +37,13 @@ var (
 )
 
 // Version is the public release tag of this build. Bumped in lockstep with
-// CHANGELOG.md and the git tag (e.g. v2.3.0).
-const Version = "2.3.0"
+// CHANGELOG.md and the git tag (e.g. v2.3.1).
+const Version = "2.3.1"
 
 // LatestVersion is the latest released version this build is aware of.
 // Kept equal to Version on every release so /version can flag itself as
 // "up to date" without needing to call out to GitHub.
-const LatestVersion = "2.3.0"
+const LatestVersion = "2.3.1"
 
 // Position is one GPS sample. Speed / elevation / battery are nullable in
 // TeslaMate (streamed rows carry no battery level), hence the pointers:
@@ -545,6 +545,7 @@ var assetTypes = map[string]string{
 	".mjs":   "text/javascript; charset=utf-8",
 	".txt":   "text/plain; charset=utf-8",
 	".woff2": "font/woff2",
+	".car":   "application/octet-stream",
 }
 
 // assetETag is shared by every embedded file: they can only change together,
