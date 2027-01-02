@@ -1,6 +1,6 @@
 import { Stage } from './stage.js';
 import { THEMES } from './themes.js';
-import { CAR_MODELS, PAINTS, carThumbnail, guessModel } from './cars.js';
+import { CAR_MODELS, PAINTS, carThumbnail, guessModel, loadModels } from './cars.js';
 import { buildJourney } from './data.js';
 import { dateRange, defaultTitle, km } from './hud.js';
 import { exportClip } from './exporter.js';
@@ -499,4 +499,5 @@ globalThis.__stage = stage; // handy in the console and for automated checks
     drawPanels();
     measure();
     load();
+    loadModels().then(any => { if (any) { stage.render(); drawGarage(); } }).catch(() => {});
 })();

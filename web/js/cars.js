@@ -442,6 +442,32 @@ export function mul4(a, b) {
 
 const meshData = {};
 
+/** Vertex data of a detailed model file: see "Detailed car models" in the README. */
+function parseModel(buf) {
+    if (new TextDecoder().decode(new Uint8Array(buf, 0, 7)) !== 'TTMCAR1') throw new Error('not a car model');
+    const [nv, nt] = new Uint32Array(buf, 8, 2);
+    const pos = new Int16Array(buf, 16, nv * 3), nrm = new Int8Array(buf, 16 + nv * 6, nv * 3), mat = new Uint8Array(buf, 16 + nv * 9, nv);
+    const idx = new Uint32Array(buf, Math.ceil((16 + nv * 10) / 4) * 4, nt * 3), out = new Float32Array(nt * 21);
+    idx.forEach((v, i) => {
+        for (let k = 0; k < 3; k++) { out[i * 7 + k] = pos[v * 3 + k] / 1e4; out[i * 7 + 3 + k] = nrm[v * 3 + k] / 127; }
+        out[i * 7 + 6] = mat[v];
+    });
+    return out;
+}
+
+/** Swaps drawn cars for the model files the server has. Resolves to true if any was loaded. */
+export async function loadModels() {
+    const ids = (await (await fetch('models')).json()).filter(id => CAR_MODELS[id]);
+    await Promise.all(ids.map(async id => {
+        try {
+            const res = await fetch(`models/${id}.car`);
+            if (res.ok) meshData[id] = parseModel(await res.arrayBuffer());
+        } catch (e) { console.warn(`model ${id}:`, e); }   // the drawn car stays
+    }));
+    thumbs.clear();
+    return ids.length > 0;
+}
+
 export class CarRenderer {
     constructor(gl) {
         this.gl = gl;
@@ -458,8 +484,9 @@ export class CarRenderer {
     }
 
     #mesh(id) {
-        if (this.meshes[id]) return this.meshes[id];
-        const gl = this.gl, data = meshData[id] ??= buildMesh(CAR_MODELS[id]);
+        const gl = this.gl, data = meshData[id] ??= buildMesh(CAR_MODELS[id]), old = this.meshes[id];
+        if (old?.data === data) return old;
+        if (old) { gl.deleteVertexArray(old.vao); gl.deleteBuffer(old.buf); }
         const vao = gl.createVertexArray(), buf = gl.createBuffer();
         gl.bindVertexArray(vao);
         gl.bindBuffer(gl.ARRAY_BUFFER, buf);
@@ -469,7 +496,7 @@ export class CarRenderer {
             gl.vertexAttribPointer(i, n, gl.FLOAT, false, 28, off);
         });
         gl.bindVertexArray(null);
-        return this.meshes[id] = { vao, buf, count: data.length / 7 };
+        return this.meshes[id] = { data, vao, buf, count: data.length / 7 };
     }
 
     /**

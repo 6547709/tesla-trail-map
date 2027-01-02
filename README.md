@@ -301,7 +301,16 @@ docker compose up -d tesla-trail-map
 |---|---|---|
 | `PORT` | `8080` | HTTP 监听端口 |
 | `GIN_MODE` | `release` | `release / debug / test` |
+| `MODELS_DIR` | `/app/models` | 精细车模型（`.car`）所在目录 |
 | `TRUSTED_PROXIES` | _（空）_ | 反代 IP 列表，逗号分隔 |
+
+### 精细车模型（可选）
+
+自带的 10 款车是程序画出来的。如果有更精细的模型文件，把它放到 `docker-compose.yml` 同目录的 `models/` 里，文件名为车型 id 加 `.car`，再把目录挂载到容器的 `/app/models`（compose 文件里已写好），刷新页面即可，不用重新构建镜像。
+
+车型 id：`m3`、`m3h`（焕新版）、`my`、`myj`（焕新版）、`myl`、`ms`、`mx`、`ct`、`semi`、`roadster`。目录可用 `MODELS_DIR` 修改。模型文件不包含在仓库和镜像里，请自行确认其许可。
+
+`.car` 是小端二进制：`TTMCAR1\0`、顶点数 u32、三角形数 u32、位置 i16×3（0.1 毫米，x 向前、y 向左、z 向上，原点在车底中心）、法线 i8×3、材质 u8、补齐到 4 字节、索引 u32×3。材质：0 车漆、1 玻璃、2 黑色件、3 轮毂、4 前灯、5 尾灯、6 玻璃车顶、7 接缝、8 大灯罩、9 尾灯罩。
 
 ---
 

@@ -302,7 +302,16 @@ The container ships with a `HEALTHCHECK` calling `/health` every 30s; `docker ps
 |---|---|---|
 | `PORT` | `8080` | |
 | `GIN_MODE` | `release` | `release / debug / test` |
+| `MODELS_DIR` | `/app/models` | Folder with detailed car models (`.car`) |
 | `TRUSTED_PROXIES` | _(empty)_ | comma-separated IP list |
+
+### Detailed car models (optional)
+
+The 10 built-in cars are drawn by code. To use a more detailed model, put the file in a `models/` folder next to `docker-compose.yml`, named after the model id with `.car` at the end, and mount the folder at `/app/models` (the compose file already does). Reload the page; no rebuild is needed.
+
+Model ids: `m3`, `m3h` (Highland), `my`, `myj` (Juniper), `myl`, `ms`, `mx`, `ct`, `semi`, `roadster`. `MODELS_DIR` changes the folder. Model files are not part of this repository or the image; check their licence yourself.
+
+`.car` is little-endian binary: `TTMCAR1\0`, vertex count u32, triangle count u32, positions i16×3 (0.1 mm; x forward, y left, z up, origin under the middle of the car), normals i8×3, material u8, padding to 4 bytes, indices u32×3. Materials: 0 paint, 1 glass, 2 black trim, 3 rim, 4 headlamp, 5 tail lamp, 6 glass roof, 7 shut line, 8 headlamp lens, 9 tail lamp lens.
 
 ---
 

@@ -27,3 +27,6 @@ tools/
 .env
 .env.local
 .env.*.local
+
+# Car model files: the user's own, not ours to publish
+/models/
